@@ -195,6 +195,9 @@ function Dashboard({setPage,expenses,shopping,recipes,events,wishItems,goals,vac
     {id:'parenting',emoji:'👶',label:'Parenting',bg:'var(--pnk-bg)',color:'var(--pnk)'},
     {id:'vacations',emoji:'✈️',label:'Vacations',bg:'var(--blu-bg)',color:'var(--blu)',badge:vacations.length>0?vacations.length+'':''},
     {id:'renovation',emoji:'🏠',label:'Renovation',bg:'var(--org-bg)',color:'var(--org)'},
+    {id:'rules',emoji:'📜',label:'Family Rules',bg:'var(--ind-bg)',color:'var(--ind)'},
+    {id:'motivation',emoji:'💬',label:'Motivation',bg:'var(--tea-bg)',color:'var(--tea)'},
+    {id:'books',emoji:'📚',label:'Book List',bg:'var(--pnk-bg)',color:'var(--pnk)'},
     {id:'settings',emoji:'⚙️',label:'Settings',bg:'var(--g100)',color:'var(--g500)'},
   ];
   return<div className="pc fin">
@@ -861,6 +864,195 @@ function RenovationMod({renovations,setRenovations}){
 }
 
 // ==========================================================
+// FAMILY RULES (house rules / leefregels)
+// ==========================================================
+const DEF_RULES=[
+  {id:'r1',text:'We treat each other with kindness and respect',icon:'💛',active:true},
+  {id:'r2',text:'We listen when someone is speaking',icon:'👂',active:true},
+  {id:'r3',text:'We clean up after ourselves',icon:'🧹',active:true},
+  {id:'r4',text:'Screen time is limited and earned',icon:'📱',active:true},
+  {id:'r5',text:'We eat dinner together as a family',icon:'🍽️',active:true},
+  {id:'r6',text:'We say please, thank you, and sorry',icon:'🙏',active:true},
+  {id:'r7',text:'Bedtime routines are non-negotiable',icon:'🌙',active:true},
+  {id:'r8',text:'We share and take turns',icon:'🤝',active:true},
+  {id:'r9',text:'Outdoor play every day',icon:'🌳',active:true},
+  {id:'r10',text:'We talk about our feelings openly',icon:'❤️',active:true},
+  {id:'r11',text:'No shoes inside the house',icon:'👟',active:true},
+  {id:'r12',text:'We help with age-appropriate chores',icon:'✨',active:true}
+];
+function FamilyRules(){
+  const[rules,sRules]=useState(()=>DS.get('familyRules',DEF_RULES));
+  const[sa,sSa]=useState(false);const[editId,sEditId]=useState(null);
+  const[f,sF]=useState({text:'',icon:'📌'});const t=uT();
+  const ICONS=['📌','💛','👂','🧹','📱','🍽️','🙏','🌙','🤝','🌳','❤️','👟','✨','🏠','📚','🎮','💪','🧘','🎵','⏰'];
+  const save=(list)=>{sRules(list);DS.set('familyRules',list)};
+  const ad=()=>{if(!f.text)return;save([...rules,{id:gid(),text:f.text,icon:f.icon,active:true}]);sF({text:'',icon:'📌'});sSa(false);sEditId(null);t('✅ Rule added!')};
+  const saveEd=()=>{if(!f.text||!editId)return;save(rules.map(r=>r.id===editId?{...r,text:f.text,icon:f.icon}:r));sF({text:'',icon:'📌'});sSa(false);sEditId(null);t('✏️ Updated!')};
+  const openEd=(r)=>{sF({text:r.text,icon:r.icon});sEditId(r.id);sSa(true)};
+  const toggle=(id)=>save(rules.map(r=>r.id===id?{...r,active:!r.active}:r));
+  const dl=(id)=>save(rules.filter(r=>r.id!==id));
+  const active=rules.filter(r=>r.active),inactive=rules.filter(r=>!r.active);
+  return<div className="pc fin">
+    <div className="card" style={{textAlign:'center',background:'var(--pri-bg)'}}>
+      <div style={{fontSize:32}}>🏠</div>
+      <div style={{fontWeight:800,fontSize:16,color:'var(--pri)'}}>Our Family Rules</div>
+      <div style={{fontSize:12,color:'var(--g500)',marginTop:2}}>{active.length} active rules</div>
+    </div>
+    <div className="st">Active Rules ({active.length})</div>
+    <div style={{padding:'0 16px'}}>{active.map((r,i)=><div key={r.id} style={{display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderBottom:'1px solid var(--g100)'}}>
+      <div style={{width:32,height:32,borderRadius:'50%',background:'var(--pri-bg)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,fontWeight:800,color:'var(--pri)',flexShrink:0}}>{i+1}</div>
+      <div style={{fontSize:20,flexShrink:0}}>{r.icon}</div>
+      <div style={{flex:1,fontWeight:700,fontSize:13}}>{r.text}</div>
+      <button className="del" onClick={()=>openEd(r)} style={{fontSize:10}}><IC.Ed/></button>
+      <button className="del" onClick={()=>toggle(r.id)} style={{fontSize:10,opacity:.5}}>🔽</button>
+      <button className="del" onClick={()=>dl(r.id)} style={{fontSize:10}}><IC.Tr/></button>
+    </div>)}</div>
+    {inactive.length>0&&<><div className="st" style={{color:'var(--g400)'}}>Inactive ({inactive.length})</div>
+    <div style={{padding:'0 16px'}}>{inactive.map(r=><div key={r.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 0',borderBottom:'1px solid var(--g50)',opacity:.5}}>
+      <div style={{fontSize:18}}>{r.icon}</div>
+      <div style={{flex:1,fontWeight:600,fontSize:12,textDecoration:'line-through'}}>{r.text}</div>
+      <button className="del" onClick={()=>toggle(r.id)} style={{fontSize:10}}>🔼</button>
+      <button className="del" onClick={()=>dl(r.id)} style={{fontSize:10}}><IC.Tr/></button>
+    </div>)}</div></>}
+    <button className="fab" onClick={()=>{sF({text:'',icon:'📌'});sEditId(null);sSa(true)}}><IC.Plus/></button>
+    {sa&&<Mod title={editId?"Edit Rule":"New Rule"} onClose={()=>{sSa(false);sEditId(null)}}>
+      <div className="ig"><label className="il">Rule</label><input className="inp" placeholder="e.g. We always say goodnight" value={f.text} onChange={e=>sF({...f,text:e.target.value})}/></div>
+      <div className="ig"><label className="il">Icon</label><div style={{display:'flex',flexWrap:'wrap',gap:6}}>{ICONS.map(ic=><button key={ic} onClick={()=>sF({...f,icon:ic})} style={{width:36,height:36,borderRadius:8,border:f.icon===ic?'2px solid var(--pri)':'1px solid var(--g200)',background:f.icon===ic?'var(--pri-bg)':'#fff',fontSize:18,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}>{ic}</button>)}</div></div>
+      <button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:8}} onClick={editId?saveEd:ad}>{editId?'Save Changes ✏️':'Add Rule ✅'}</button>
+    </Mod>}
+  </div>;
+}
+
+// ==========================================================
+// MOTIVATION QUOTES
+// ==========================================================
+const DEF_QUOTES=[
+  {id:'q1',text:'The best time to plant a tree was 20 years ago. The second best time is now.',author:'Chinese Proverb',fav:true},
+  {id:'q2',text:'It does not matter how slowly you go as long as you do not stop.',author:'Confucius',fav:false},
+  {id:'q3',text:'The only way to do great work is to love what you do.',author:'Steve Jobs',fav:false},
+  {id:'q4',text:'Believe you can and you\'re halfway there.',author:'Theodore Roosevelt',fav:false},
+  {id:'q5',text:'A family that works together, grows together.',author:'Unknown',fav:true},
+];
+function MotivationMod(){
+  const[quotes,sQuotes]=useState(()=>DS.get('motivationQuotes',DEF_QUOTES));
+  const[sa,sSa]=useState(false);const[editId,sEditId]=useState(null);const[fil,sFil]=useState('all');
+  const[f,sF]=useState({text:'',author:''});const t=uT();
+  const save=(list)=>{sQuotes(list);DS.set('motivationQuotes',list)};
+  const ad=()=>{if(!f.text)return;save([...quotes,{id:gid(),text:f.text,author:f.author||'Unknown',fav:false}]);sF({text:'',author:''});sSa(false);sEditId(null);t('✨ Quote added!')};
+  const saveEd=()=>{if(!f.text||!editId)return;save(quotes.map(q=>q.id===editId?{...q,text:f.text,author:f.author}:q));sF({text:'',author:''});sSa(false);sEditId(null);t('✏️ Updated!')};
+  const openEd=(q)=>{sF({text:q.text,author:q.author});sEditId(q.id);sSa(true)};
+  const toggleFav=(id)=>save(quotes.map(q=>q.id===id?{...q,fav:!q.fav}:q));
+  const dl=(id)=>save(quotes.filter(q=>q.id!==id));
+  const random=()=>{const list=quotes.length?quotes:DEF_QUOTES;return list[Math.floor(Math.random()*list.length)]};
+  const[daily]=useState(random);
+  const shown=fil==='fav'?quotes.filter(q=>q.fav):quotes;
+  const colors=['var(--pri-bg)','var(--pnk-bg)','var(--tea-bg)','var(--blu-bg)','var(--org-bg)','var(--grn-bg)','var(--ind-bg)'];
+  return<div className="pc fin">
+    <div className="card" style={{background:'linear-gradient(135deg,var(--pri),#9b5de5)',color:'#fff',textAlign:'center',padding:20}}>
+      <div style={{fontSize:12,fontWeight:700,opacity:.8,marginBottom:6}}>QUOTE OF THE DAY</div>
+      <div style={{fontSize:15,fontWeight:800,lineHeight:1.5,fontStyle:'italic'}}>"{daily.text}"</div>
+      <div style={{fontSize:12,marginTop:8,opacity:.8}}>— {daily.author}</div>
+    </div>
+    <div className="tab-b"><button className={`tab ${fil==='all'?'a':''}`} onClick={()=>sFil('all')}>All ({quotes.length})</button><button className={`tab ${fil==='fav'?'a':''}`} onClick={()=>sFil('fav')}>⭐ Favorites ({quotes.filter(q=>q.fav).length})</button></div>
+    <div style={{padding:'0 16px'}}>{shown.length===0&&<div className="es"><div className="em">💭</div><p>No quotes yet</p></div>}
+    {shown.map((q,i)=><div key={q.id} style={{padding:14,borderRadius:'var(--rad)',background:colors[i%colors.length],marginBottom:8}}>
+      <div style={{fontSize:13,fontWeight:700,lineHeight:1.5,fontStyle:'italic'}}>"{q.text}"</div>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:8}}>
+        <span style={{fontSize:11,fontWeight:700,opacity:.7}}>— {q.author}</span>
+        <div style={{display:'flex',gap:4}}>
+          <button onClick={()=>toggleFav(q.id)} style={{background:'none',border:'none',cursor:'pointer',fontSize:16}}>{q.fav?'⭐':'☆'}</button>
+          <button className="del" onClick={()=>openEd(q)} style={{fontSize:10}}><IC.Ed/></button>
+          <button className="del" onClick={()=>dl(q.id)} style={{fontSize:10}}><IC.Tr/></button>
+        </div>
+      </div>
+    </div>)}</div>
+    <button className="fab" onClick={()=>{sF({text:'',author:''});sEditId(null);sSa(true)}}><IC.Plus/></button>
+    {sa&&<Mod title={editId?"Edit Quote":"New Quote"} onClose={()=>{sSa(false);sEditId(null)}}>
+      <div className="ig"><label className="il">Quote</label><textarea className="inp" rows={3} placeholder="Enter an inspiring quote..." value={f.text} onChange={e=>sF({...f,text:e.target.value})}/></div>
+      <div className="ig"><label className="il">Author</label><input className="inp" placeholder="e.g. Nelson Mandela" value={f.author} onChange={e=>sF({...f,author:e.target.value})}/></div>
+      <button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:8}} onClick={editId?saveEd:ad}>{editId?'Save Changes ✏️':'Add Quote ✨'}</button>
+    </Mod>}
+  </div>;
+}
+
+// ==========================================================
+// BOOK LIST (per person, read vs wishlist, genres)
+// ==========================================================
+const BOOK_GENRES=['Fiction','Non-Fiction','Leadership','Psychology','Cooking & Baking','Self-Help','Parenting','Biography','Business','Science','History','Philosophy','Health & Fitness','Travel','Fantasy','Thriller','Romance','Other'];
+const BOOK_GENRE_EMOJI={Fiction:'📖','Non-Fiction':'📰',Leadership:'👔',Psychology:'🧠','Cooking & Baking':'👩‍🍳','Self-Help':'🌱',Parenting:'👶',Biography:'📜',Business:'💼',Science:'🔬',History:'🏛️',Philosophy:'💭','Health & Fitness':'💪',Travel:'✈️',Fantasy:'🐉',Thriller:'🔪',Romance:'💕',Other:'📚'};
+function BookList({family}){
+  const[books,sBooks]=useState(()=>DS.get('bookList',[]));
+  const[sa,sSa]=useState(false);const[editId,sEditId]=useState(null);
+  const[tab,sTab]=useState('read');const[person,sPerson]=useState('all');const[genre,sGenre]=useState('All');
+  const[f,sF]=useState({title:'',author:'',genre:'Fiction',rating:0,notes:'',person:'1',status:'read'});
+  const t=uT();
+  const save=(list)=>{sBooks(list);DS.set('bookList',list)};
+  const ad=()=>{if(!f.title)return;save([...books,{id:gid(),...f,addedAt:new Date().toISOString()}]);resetF();sSa(false);sEditId(null);t('📚 Book added!')};
+  const saveEd=()=>{if(!f.title||!editId)return;save(books.map(b=>b.id===editId?{...b,...f}:b));resetF();sSa(false);sEditId(null);t('✏️ Updated!')};
+  const openEd=(b)=>{sF({title:b.title,author:b.author||'',genre:b.genre||'Fiction',rating:b.rating||0,notes:b.notes||'',person:b.person||'1',status:b.status||'read'});sEditId(b.id);sSa(true)};
+  const resetF=()=>sF({title:'',author:'',genre:'Fiction',rating:0,notes:'',person:'1',status:'read'});
+  const dl=(id)=>save(books.filter(b=>b.id!==id));
+  const toggleStatus=(id)=>save(books.map(b=>b.id===id?{...b,status:b.status==='read'?'wishlist':'read',rating:b.status==='wishlist'?b.rating:0}:b));
+  let shown=books.filter(b=>b.status===tab);
+  if(person!=='all')shown=shown.filter(b=>b.person===person);
+  if(genre!=='All')shown=shown.filter(b=>b.genre===genre);
+  const readCount=books.filter(b=>b.status==='read').length;
+  const wishCount=books.filter(b=>b.status==='wishlist').length;
+  const topGenres=[...new Set(books.map(b=>b.genre))].slice(0,4);
+  return<div className="pc fin">
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6,padding:'0 16px',marginBottom:4}}>
+      <div className="card" style={{textAlign:'center',margin:0,background:'var(--grn-bg)'}}><div style={{fontSize:20,fontWeight:800,color:'var(--grn)'}}>{readCount}</div><div style={{fontSize:10,fontWeight:700,color:'var(--grn)'}}>Books Read</div></div>
+      <div className="card" style={{textAlign:'center',margin:0,background:'var(--blu-bg)'}}><div style={{fontSize:20,fontWeight:800,color:'var(--blu)'}}>{wishCount}</div><div style={{fontSize:10,fontWeight:700,color:'var(--blu)'}}>On Wishlist</div></div>
+    </div>
+    <div className="tab-b"><button className={`tab ${tab==='read'?'a':''}`} onClick={()=>sTab('read')}>📖 Read</button><button className={`tab ${tab==='wishlist'?'a':''}`} onClick={()=>sTab('wishlist')}>⭐ Wishlist</button></div>
+    <div style={{display:'flex',gap:4,padding:'0 16px',marginBottom:6,flexWrap:'wrap'}}>
+      <button className={`btn btn-s ${person==='all'?'btn-p':'btn-o'}`} onClick={()=>sPerson('all')} style={{fontSize:10}}>Everyone</button>
+      {family.filter(m=>m.emoji!=='👶').map(m=><button key={m.id} className={`btn btn-s ${person===m.id?'btn-p':'btn-o'}`} onClick={()=>sPerson(m.id)} style={{fontSize:10}}>{m.emoji} {m.name}</button>)}
+    </div>
+    <div style={{display:'flex',gap:3,padding:'0 16px',marginBottom:6,flexWrap:'wrap'}}>
+      <button className={`btn btn-s ${genre==='All'?'btn-p':'btn-o'}`} onClick={()=>sGenre('All')} style={{fontSize:9}}>All</button>
+      {[...new Set(books.map(b=>b.genre))].map(g=><button key={g} className={`btn btn-s ${genre===g?'btn-p':'btn-o'}`} onClick={()=>sGenre(g)} style={{fontSize:9}}>{BOOK_GENRE_EMOJI[g]||'📚'} {g}</button>)}
+    </div>
+    <div style={{padding:'0 16px'}}>{shown.length===0&&<div className="es"><div className="em">{tab==='read'?'📚':'⭐'}</div><p>No books {tab==='read'?'read':'on wishlist'} yet</p></div>}
+    {shown.map(b=>{const m=family.find(x=>x.id===b.person);return<div key={b.id} style={{padding:12,borderRadius:'var(--rad)',border:'1px solid var(--g100)',marginBottom:8,boxShadow:'var(--sh)'}}>
+      <div style={{display:'flex',gap:10,alignItems:'flex-start'}}>
+        <div style={{width:40,height:54,borderRadius:4,background:b.status==='read'?'var(--grn-bg)':'var(--blu-bg)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,flexShrink:0}}>{BOOK_GENRE_EMOJI[b.genre]||'📚'}</div>
+        <div style={{flex:1}}>
+          <div style={{fontWeight:800,fontSize:14}}>{b.title}</div>
+          {b.author&&<div style={{fontSize:11,color:'var(--g500)',fontWeight:600}}>by {b.author}</div>}
+          <div style={{display:'flex',flexWrap:'wrap',gap:4,marginTop:4,alignItems:'center'}}>
+            <span style={{fontSize:9,fontWeight:700,padding:'2px 8px',borderRadius:6,background:'var(--g100)',color:'var(--g600)'}}>{b.genre}</span>
+            {m&&<span style={{fontSize:9,fontWeight:700,color:m.color}}>{m.emoji} {m.name}</span>}
+            {b.status==='read'&&b.rating>0&&<span style={{fontSize:11,color:'#f59e0b'}}>{'★'.repeat(b.rating)}{'☆'.repeat(5-b.rating)}</span>}
+          </div>
+          {b.notes&&<div style={{fontSize:11,color:'var(--g500)',marginTop:4,lineHeight:1.4}}>{b.notes}</div>}
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:2}}>
+          <button onClick={()=>toggleStatus(b.id)} style={{background:'none',border:'none',cursor:'pointer',fontSize:14}}>{b.status==='read'?'⭐':'✅'}</button>
+          <button className="del" onClick={()=>openEd(b)} style={{fontSize:10}}><IC.Ed/></button>
+          <button className="del" onClick={()=>dl(b.id)} style={{fontSize:10}}><IC.Tr/></button>
+        </div>
+      </div>
+    </div>})}</div>
+    <button className="fab" onClick={()=>{resetF();sEditId(null);sSa(true)}}><IC.Plus/></button>
+    {sa&&<Mod title={editId?"Edit Book":"Add Book"} onClose={()=>{sSa(false);sEditId(null)}}>
+      <div className="ig"><label className="il">Title</label><input className="inp" placeholder="e.g. Atomic Habits" value={f.title} onChange={e=>sF({...f,title:e.target.value})}/></div>
+      <div className="ig"><label className="il">Author</label><input className="inp" placeholder="e.g. James Clear" value={f.author} onChange={e=>sF({...f,author:e.target.value})}/></div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}>
+        <div className="ig"><label className="il">Genre</label><select className="inp" value={f.genre} onChange={e=>sF({...f,genre:e.target.value})}>{BOOK_GENRES.map(g=><option key={g}>{g}</option>)}</select></div>
+        <div className="ig"><label className="il">For</label><select className="inp" value={f.person} onChange={e=>sF({...f,person:e.target.value})}>{family.filter(m=>m.emoji!=='👶').map(m=><option key={m.id} value={m.id}>{m.emoji} {m.name}</option>)}</select></div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}>
+        <div className="ig"><label className="il">Status</label><select className="inp" value={f.status} onChange={e=>sF({...f,status:e.target.value})}><option value="read">📖 Read</option><option value="wishlist">⭐ Wishlist</option></select></div>
+        {f.status==='read'&&<div className="ig"><label className="il">Rating</label><Stars val={f.rating} onChange={v=>sF({...f,rating:v})}/></div>}
+      </div>
+      <div className="ig"><label className="il">Notes</label><textarea className="inp" rows={2} placeholder="What did you think?" value={f.notes} onChange={e=>sF({...f,notes:e.target.value})}/></div>
+      <button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:8}} onClick={editId?saveEd:ad}>{editId?'Save Changes ✏️':'Add Book 📚'}</button>
+    </Mod>}
+  </div>;
+}
+
+// ==========================================================
 // SETTINGS (compact)
 // ==========================================================
 function SettingsPage({family,setFamily}){
@@ -898,7 +1090,7 @@ function App(){
   const[meals,setMeals]=useState(()=>DS.get('meals',[]));
   const[todos,setTodos]=useState(()=>DS.get('todos',DEF_TODOS));
 
-  const titles={home:'🏠 Driessen Thuis',todos:'✅ To-Do',budget:'💰 Budget',shopping:'🛒 Shopping',recipes:'📖 Recipes',calendar:'📅 Calendar',meals:'🍽️ Meals',wishlist:'🌟 Wishlist',goals:'🎯 Goals',parenting:'👶 Parenting',vacations:'✈️ Vacations',renovation:'🏠 Renovation',settings:'⚙️ Settings'};
+  const titles={home:'🏠 Driessen Thuis',todos:'✅ To-Do',budget:'💰 Budget',shopping:'🛒 Shopping',recipes:'📖 Recipes',calendar:'📅 Calendar',meals:'🍽️ Meals',wishlist:'🌟 Wishlist',goals:'🎯 Goals',parenting:'👶 Parenting',vacations:'✈️ Vacations',renovation:'🏠 Renovation',rules:'📜 Family Rules',motivation:'💬 Motivation',books:'📚 Book List',settings:'⚙️ Settings'};
   const navItems=[{id:'home',icon:IC.Home,l:'Home'},{id:'todos',icon:IC.Todo,l:'To-Do'},{id:'budget',icon:IC.Budget,l:'Budget'},{id:'calendar',icon:IC.Cal,l:'Calendar'},{id:'shopping',icon:IC.Cart,l:'Shop'},{id:'wishlist',icon:IC.Star,l:'Wishes'}];
 
   return<TP><div className="app">
@@ -916,6 +1108,9 @@ function App(){
     {pg==='parenting'&&<ParentingMod parenting={parenting} setParenting={setParenting} family={family}/>}
     {pg==='vacations'&&<VacationMod vacations={vacations} setVacations={setVacations}/>}
     {pg==='renovation'&&<RenovationMod renovations={renovations} setRenovations={setRenovations}/>}
+    {pg==='rules'&&<FamilyRules/>}
+    {pg==='motivation'&&<MotivationMod/>}
+    {pg==='books'&&<BookList family={family}/>}
     {pg==='settings'&&<SettingsPage family={family} setFamily={setFamily}/>}
 
     <nav className="bnav">{navItems.map(i=><button key={i.id} className={`ni ${pg===i.id?'a':''}`} onClick={()=>sPg(i.id)}><i.icon/>{i.l}</button>)}</nav>
