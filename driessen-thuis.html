@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Driessen Thuis</title>
+<meta name="theme-color" content="#7957ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#7957ff;--pri-bg:#f5f0ff;--grn:#22c55e;--grn-bg:#f0fdf4;--blu:#3b82f6;--blu-bg:#eff6ff;--org:#f59e0b;--org-bg:#fffbeb;--red:#ef4444;--red-bg:#fef2f2;--pnk:#ec4899;--pnk-bg:#fdf2f8;--tea:#14b8a6;--tea-bg:#f0fdfa;--ind:#6366f1;--ind-bg:#eef2ff;--g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;--g400:#9ca3af;--g500:#6b7280;--g600:#4b5563;--g800:#1f2937;--sh:0 1px 3px rgba(0,0,0,.1);--sh-md:0 4px 6px -1px rgba(0,0,0,.1);--rad:16px;--rad-s:10px;--rad-f:9999px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito',-apple-system,sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;-webkit-font-smoothing:antialiased}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:#fff;position:relative;padding-bottom:76px}
+@media(min-width:768px){body{background:var(--pri-bg)}.app{max-width:900px;border-radius:24px;margin:20px auto;min-height:calc(100vh - 40px);box-shadow:0 10px 15px -3px rgba(0,0,0,.1);overflow:hidden}}
+.hdr{background:linear-gradient(135deg,var(--pri),#9b5de5);color:#fff;padding:14px 20px 18px;position:relative;overflow:hidden}
+.hdr::after{content:'';position:absolute;bottom:-30px;right:-30px;width:120px;height:120px;background:rgba(255,255,255,.1);border-radius:50%}
+.hdr-top{display:flex;justify-content:space-between;align-items:center}
+.hdr h1{font-size:19px;font-weight:800}.hdr .sub{font-size:12px;opacity:.85;font-weight:600}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;border:2px solid #fff;margin-left:-5px;cursor:pointer}.av:first-child{margin-left:0}
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--g100);display:flex;justify-content:space-around;padding:5px 0 calc(5px + env(safe-area-inset-bottom,0px));z-index:100;box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+@media(min-width:768px){.bnav{max-width:900px;border-radius:0 0 24px 24px}}
+.ni{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 6px;border-radius:10px;cursor:pointer;font-size:9px;font-weight:600;color:var(--g400);border:none;background:none;-webkit-tap-highlight-color:transparent}
+.ni.a{color:var(--pri)}.ni svg{width:21px;height:21px;stroke-width:2}
+.card{background:#fff;border-radius:var(--rad);padding:14px;margin:8px 16px;box-shadow:var(--sh);border:1px solid var(--g100)}
+.card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.card-t{font-size:14px;font-weight:700}
+.btn{padding:9px 18px;border-radius:var(--rad-f);border:none;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px}
+.btn:active{transform:scale(.97)}.btn-p{background:var(--pri);color:#fff;box-shadow:0 2px 8px rgba(121,87,255,.3)}
+.btn-s{padding:5px 12px;font-size:12px}.btn-o{background:transparent;border:2px solid var(--g200);color:var(--g600)}
+.btn-d{background:var(--red);color:#fff}.btn-g{background:var(--grn);color:#fff}
+.inp{width:100%;padding:10px 12px;border:2px solid var(--g200);border-radius:var(--rad-s);font-family:inherit;font-size:14px;font-weight:600;outline:none;background:var(--g50);transition:border-color .2s}
+.inp:focus{border-color:var(--pri);background:#fff}
+.ig{margin-bottom:10px}.il{font-size:11px;font-weight:700;color:var(--g500);margin-bottom:3px;display:block;text-transform:uppercase;letter-spacing:.5px}
+select.inp{-webkit-appearance:none;appearance:none}textarea.inp{resize:vertical}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:var(--rad-f);font-size:11px;font-weight:700}
+.mo{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:200;animation:fi .2s}
+.mod{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;padding:18px 18px 32px;animation:su .3s}
+@media(min-width:768px){.mod{border-radius:24px;max-width:520px;margin-bottom:20px}}
+.mod-h{width:40px;height:4px;background:var(--g300);border-radius:2px;margin:0 auto 12px}
+.mod h2{font-size:17px;font-weight:800;margin-bottom:14px}
+@keyframes fi{from{opacity:0}to{opacity:1}}@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.pbar{width:100%;height:6px;background:var(--g100);border-radius:4px;overflow:hidden}.pfill{height:100%;border-radius:4px;transition:width .5s}
+.bcat{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--g100)}.bcat:last-child{border-bottom:none}
+.ci{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.si{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--g50)}
+.sc{width:22px;height:22px;border-radius:7px;border:2px solid var(--g300);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}.sc.ck{background:var(--grn);border-color:var(--grn)}
+.rc{border-radius:var(--rad);overflow:hidden;box-shadow:var(--sh);cursor:pointer;border:1px solid var(--g100);background:#fff}.rc:hover{transform:translateY(-2px)}
+.ri{height:110px;display:flex;align-items:center;justify-content:center;font-size:40px}
+.rif{padding:9px}.rif h3{font-size:13px;font-weight:700;margin-bottom:3px}
+.rg{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;padding:0 16px}@media(min-width:768px){.rg{grid-template-columns:repeat(3,1fr)}}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cdh{font-size:10px;font-weight:700;color:var(--g400);padding:5px 0}
+.cd{padding:5px 2px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;min-height:34px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cd:hover{background:var(--g50)}.cd.tod{background:var(--pri);color:#fff;font-weight:800}.cd.om{color:var(--g300)}
+.cdt{width:4px;height:4px;border-radius:50%}
+.st{font-size:15px;font-weight:800;padding:12px 16px 5px}.pc{padding:0 0 14px}.fin{animation:fi .3s}
+.fab{position:fixed;bottom:82px;right:calc(50% - 210px);width:50px;height:50px;border-radius:50%;background:var(--pri);color:#fff;border:none;box-shadow:0 4px 14px rgba(121,87,255,.4);cursor:pointer;font-size:24px;display:flex;align-items:center;justify-content:center;z-index:50}
+@media(max-width:767px){.fab{right:16px}}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:9px 20px;border-radius:var(--rad-f);background:var(--g800);color:#fff;font-weight:700;font-size:12px;z-index:300;animation:fi .3s}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px}
+.mtile{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 6px;border-radius:var(--rad);cursor:pointer;transition:all .2s;border:1px solid var(--g100);text-align:center}
+.mtile:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.mtile .ti{font-size:26px;margin-bottom:4px}.mtile .tl{font-size:11px;font-weight:700}.mtile .tb{font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;margin-top:3px}
+.del{background:none;border:none;cursor:pointer;color:var(--g400);padding:3px;border-radius:7px}.del:hover{color:var(--red);background:var(--red-bg)}
+.tab-b{display:flex;gap:5px;padding:0 16px;margin-bottom:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}.tab-b::-webkit-scrollbar{display:none}
+.tab{padding:6px 12px;border-radius:var(--rad-f);border:none;font-family:inherit;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;background:var(--g100);color:var(--g500)}.tab.a{background:var(--pri);color:#fff}
+.es{text-align:center;padding:28px 20px;color:var(--g400)}.es .em{font-size:40px;margin-bottom:8px}.es p{font-weight:600}
+/* Block cards for vacation/renovation */
+.blk{border-radius:var(--rad-s);border:1px solid var(--g200);overflow:hidden;margin-bottom:8px;background:#fff}
+.blk-img{width:100%;height:140px;object-fit:cover;display:block;background:var(--g100)}
+.blk-img-ph{width:100%;height:100px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--g100),var(--g200));font-size:36px}
+.blk-body{padding:10px}
+.stars{display:flex;gap:2px}.star{cursor:pointer;font-size:18px;transition:transform .15s}.star:hover{transform:scale(1.2)}
+/* Todo */
+.todo-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--g50)}
+.todo-pri{width:4px;border-radius:2px;min-height:40px;flex-shrink:0}
+.todo-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:var(--rad-f)}
+.recur-badge{font-size:9px;font-weight:800;padding:1px 6px;border-radius:6px;background:var(--ind-bg);color:var(--ind)}
+/* Comparison table */
+.cmp-table{width:100%;border-collapse:collapse;font-size:12px}.cmp-table th,.cmp-table td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--g100)}
+.cmp-table th{font-weight:700;background:var(--g50);position:sticky;top:0}
+.rank-num{width:28px;height:28px;border-radius:50%;background:var(--pri-bg);color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useEffect,useCallback,createContext,useContext}=React;
+const DS={get(k,d){try{const v=localStorage.getItem('dt_'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){localStorage.setItem('dt_'+k,JSON.stringify(v))}};
+const gid=()=>Math.random().toString(36).substr(2,10);
+const fE=n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n);
+const MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DA=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DS2=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+// Icons
+const IC={
+Home:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+Budget:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M8 10h8M9 14h6"/></svg>,
+Cart:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>,
+Book:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>,
+Cal:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
+Star:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+Plus:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+Chk:()=><svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>,
+X:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+Tr:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>,
+CL:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>,
+CR:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>,
+Set:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>,
+Bk:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>,
+Todo:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>,
+Ed:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+};
+
+// Toast
+const TC=createContext();
+function TP({children}){const[t,sT]=useState(null);const sh=useCallback(m=>{sT(m);setTimeout(()=>sT(null),2500)},[]);return<TC.Provider value={sh}>{children}{t&&<div className="toast">{t}</div>}</TC.Provider>}
+const uT=()=>useContext(TC);
+
+// Modal
+function Mod({onClose,title,children}){return<div className="mo" onClick={e=>e.target===e.currentTarget&&onClose()}><div className="mod"><div className="mod-h"/><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}><h2 style={{margin:0}}>{title}</h2><button className="del" onClick={onClose} style={{padding:5}}><IC.X/></button></div>{children}</div></div>}
+
+// Stars rating
+function Stars({val=0,onChange}){return<div className="stars">{[1,2,3,4,5].map(i=><span key={i} className="star" onClick={()=>onChange&&onChange(i)} style={{color:i<=val?'#f59e0b':'#d1d5db'}}>{i<=val?'★':'☆'}</span>)}</div>}
+
+// Defaults
+const DEF_FAM=[{id:'1',name:'Paul',emoji:'👨',color:'#7957ff'},{id:'2',name:'Kamila',emoji:'👩',color:'#ec4899'},{id:'3',name:'Nolan',emoji:'👶',color:'#22c55e'}];
+const DEF_CATS=[{id:'c1',name:'Groceries',emoji:'🛒',color:'var(--grn)',budget:500},{id:'c2',name:'Restaurants',emoji:'🍽️',color:'var(--org)',budget:150},{id:'c3',name:'Childcare',emoji:'👶',color:'var(--pnk)',budget:800},{id:'c4',name:'Housing',emoji:'🏠',color:'var(--blu)',budget:1200},{id:'c5',name:'Transport',emoji:'🚗',color:'var(--tea)',budget:200},{id:'c6',name:'Clothing',emoji:'👕',color:'var(--pri)',budget:100},{id:'c7',name:'Utilities',emoji:'💡',color:'var(--org)',budget:250},{id:'c8',name:'Entertainment',emoji:'🎬',color:'var(--red)',budget:100}];
+const BABY_MS=[{age:'0-3m',items:['First smile','Lifts head','Follows objects','Cooing sounds','Recognizes parents']},{age:'3-6m',items:['Rolls over','Reaches for objects','Laughs out loud','Sits with support','Babbling']},{age:'6-9m',items:['Sits alone','Starts crawling','First tooth','Responds to name','Plays peek-a-boo']},{age:'9-12m',items:['Pulls to stand','Says mama/papa','Waves bye','Pincer grasp','First steps']},{age:'12-18m',items:['Walks alone','Stacks blocks','5-10 words','Drinks from cup','Points at things']},{age:'18-24m',items:['Runs','Two-word sentences','Knows body parts','Pretend play','Follows instructions']},{age:'24-36m',items:['Jumps','3-word sentences','Potty training','Sorts shapes','Plays with others']}];
+const SH_CATS=['Fruit & Veg','Dairy','Meat & Fish','Bread','Drinks','Snacks','Household','Baby','Other'];
+const RC_CATS=['Breakfast','Lunch','Dinner','Snack','Dessert','Baby Food'];
+const RC_EM=['🍝','🥗','🍕','🍜','🥘','🍳','🥞','🍰','🥩','🐟','🥕','🍲','🌮','🍱'];
+const ROOMS=['Living Room','Kitchen','Bathroom','Bedroom','Nursery','Garden','Hallway','Attic','Garage','Office','Other'];
+const R_EM={'Living Room':'🛋️','Kitchen':'🍳','Bathroom':'🚿','Bedroom':'🛏️','Nursery':'👶','Garden':'🌱','Hallway':'🚪','Attic':'🏚️','Garage':'🚗','Office':'💻','Other':'🏠'};
+
+// Default recurring todos
+const DEF_TODOS=[
+  {id:gid(),title:'Vacuum the house',assignee:'',priority:'medium',recur:'weekly',recurDay:1,category:'Household',done:false,dueDate:''},
+  {id:gid(),title:'Do laundry',assignee:'',priority:'medium',recur:'weekly',recurDay:3,category:'Household',done:false,dueDate:''},
+  {id:gid(),title:'Clean bathroom',assignee:'',priority:'medium',recur:'weekly',recurDay:6,category:'Household',done:false,dueDate:''},
+  {id:gid(),title:'Grocery shopping',assignee:'',priority:'high',recur:'weekly',recurDay:5,category:'Household',done:false,dueDate:''},
+  {id:gid(),title:'Take out trash & recycling',assignee:'',priority:'medium',recur:'weekly',recurDay:0,category:'Household',done:false,dueDate:''},
+  {id:gid(),title:'Change bed sheets',assignee:'',priority:'low',recur:'biweekly',category:'Household',done:false,dueDate:''},
+  {id:gid(),title:'Clean fridge',assignee:'',priority:'low',recur:'monthly',category:'Household',done:false,dueDate:''},
+  {id:gid(),title:'Check insurance policies',assignee:'',priority:'medium',recur:'yearly',category:'Admin',done:false,dueDate:''},
+  {id:gid(),title:'File tax return (belastingaangifte)',assignee:'',priority:'high',recur:'yearly',category:'Admin',done:false,dueDate:''},
+  {id:gid(),title:'Review energy contract',assignee:'',priority:'medium',recur:'yearly',category:'Admin',done:false,dueDate:''},
+  {id:gid(),title:'Car APK inspection',assignee:'',priority:'high',recur:'yearly',category:'Admin',done:false,dueDate:''},
+  {id:gid(),title:'Consultatieburo visit',assignee:'',priority:'high',recur:'monthly',category:'Child',done:false,dueDate:''},
+  {id:gid(),title:'Check vaccination schedule',assignee:'',priority:'high',recur:'quarterly',category:'Child',done:false,dueDate:''},
+  {id:gid(),title:'Update childcare planning',assignee:'',priority:'medium',recur:'monthly',category:'Child',done:false,dueDate:''},
+  {id:gid(),title:'Order diapers & supplies',assignee:'',priority:'medium',recur:'monthly',category:'Child',done:false,dueDate:''},
+  {id:gid(),title:'Meal prep for the week',assignee:'',priority:'medium',recur:'weekly',recurDay:0,category:'Household',done:false,dueDate:''},
+  {id:gid(),title:'Pay bills & check finances',assignee:'',priority:'high',recur:'monthly',category:'Admin',done:false,dueDate:''},
+  {id:gid(),title:'Water plants',assignee:'',priority:'low',recur:'weekly',recurDay:3,category:'Household',done:false,dueDate:''},
+];
+
+const VAC_BLOCK_TYPES=[
+  {id:'restaurant',label:'Restaurant',emoji:'🍽️'},
+  {id:'accommodation',label:'Accommodation',emoji:'🏨'},
+  {id:'activity',label:'Activity',emoji:'🎯'},
+  {id:'transport',label:'Transport',emoji:'🚗'},
+  {id:'shopping',label:'Shopping',emoji:'🛍️'},
+  {id:'note',label:'Note',emoji:'📝'},
+  {id:'custom',label:'Custom',emoji:'📌'},
+];
+
+// ==========================================================
+// DASHBOARD
+// ==========================================================
+function Dashboard({setPage,expenses,shopping,recipes,events,wishItems,goals,vacations,meals,family,todos}){
+  const today=new Date();const mE=expenses.filter(e=>{const d=new Date(e.date);return d.getMonth()===today.getMonth()&&d.getFullYear()===today.getFullYear()});
+  const tS=mE.reduce((s,e)=>s+e.amount,0);const uc=shopping.filter(i=>!i.checked).length;const ts=today.toISOString().split('T')[0];
+  const tEv=events.filter(e=>e.date===ts);const aG=goals.filter(g=>!g.completed);
+  const openTodos=todos.filter(t=>!t.done);
+  const mods=[
+    {id:'todos',emoji:'✅',label:'To-Do',bg:'var(--grn-bg)',color:'var(--grn)',badge:openTodos.length>0?openTodos.length+' open':null},
+    {id:'budget',emoji:'💰',label:'Budget',bg:'var(--pri-bg)',color:'var(--pri)',badge:fE(tS)},
+    {id:'shopping',emoji:'🛒',label:'Shopping',bg:'var(--grn-bg)',color:'var(--grn)',badge:uc>0?uc+' items':null},
+    {id:'recipes',emoji:'📖',label:'Recipes',bg:'var(--org-bg)',color:'var(--org)',badge:recipes.length>0?recipes.length:''},
+    {id:'calendar',emoji:'📅',label:'Calendar',bg:'var(--blu-bg)',color:'var(--blu)',badge:tEv.length>0?tEv.length+' today':null},
+    {id:'meals',emoji:'🍽️',label:'Meal Plan',bg:'var(--tea-bg)',color:'var(--tea)'},
+    {id:'wishlist',emoji:'🌟',label:'Wishlist',bg:'var(--pnk-bg)',color:'var(--pnk)',badge:wishItems.length>0?wishItems.length+'':''},
+    {id:'goals',emoji:'🎯',label:'Goals',bg:'var(--ind-bg)',color:'var(--ind)',badge:aG.length>0?aG.length+' active':null},
+    {id:'parenting',emoji:'👶',label:'Parenting',bg:'var(--pnk-bg)',color:'var(--pnk)'},
+    {id:'vacations',emoji:'✈️',label:'Vacations',bg:'var(--blu-bg)',color:'var(--blu)',badge:vacations.length>0?vacations.length+'':''},
+    {id:'renovation',emoji:'🏠',label:'Renovation',bg:'var(--org-bg)',color:'var(--org)'},
+    {id:'settings',emoji:'⚙️',label:'Settings',bg:'var(--g100)',color:'var(--g500)'},
+  ];
+  return<div className="pc fin">
+    <div style={{padding:'4px 16px 8px'}}><p style={{fontSize:12,fontWeight:600,color:'var(--g500)'}}>{today.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><p style={{fontSize:14,fontWeight:700}}>Welcome back, {family[0]?.name}! 👋</p></div>
+    <div className="card" style={{display:'flex',justifyContent:'center',gap:18,padding:12}}>{family.map(m=><div key={m.id} style={{textAlign:'center'}}><div style={{width:42,height:42,borderRadius:'50%',background:m.color+'20',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,marginBottom:2}}>{m.emoji}</div><div style={{fontSize:11,fontWeight:700,color:m.color}}>{m.name}</div></div>)}</div>
+    {tEv.length>0&&<div className="card" style={{borderLeft:'4px solid var(--blu)',cursor:'pointer'}} onClick={()=>setPage('calendar')}><div style={{fontWeight:700,fontSize:12,color:'var(--blu)',marginBottom:4}}>📅 TODAY</div>{tEv.slice(0,3).map(ev=><div key={ev.id} style={{fontSize:13,fontWeight:600,padding:'2px 0'}}>{ev.time&&<span style={{color:'var(--g400)',marginRight:5}}>{ev.time}</span>}{ev.title}</div>)}</div>}
+    {openTodos.length>0&&<div className="card" style={{borderLeft:'4px solid var(--grn)',cursor:'pointer'}} onClick={()=>setPage('todos')}><div style={{fontWeight:700,fontSize:12,color:'var(--grn)',marginBottom:4}}>✅ TO-DO ({openTodos.length})</div>{openTodos.slice(0,3).map(t=><div key={t.id} style={{fontSize:13,fontWeight:600,padding:'2px 0',color:'var(--g600)'}}>• {t.title}{t.assignee&&<span style={{fontSize:11,color:'var(--g400)'}}> — {family.find(f=>f.id===t.assignee)?.name}</span>}</div>)}</div>}
+    <div className="st">Modules</div>
+    <div className="mgrid">{mods.map(m=><div key={m.id} className="mtile" style={{background:m.bg}} onClick={()=>setPage(m.id)}><div className="ti">{m.emoji}</div><div className="tl" style={{color:m.color}}>{m.label}</div>{m.badge&&<div className="tb" style={{background:m.color+'20',color:m.color}}>{m.badge}</div>}</div>)}</div>
+  </div>;
+}
+
+// ==========================================================
+// BUDGET TRACKER (same as before, compact)
+// ==========================================================
+function BudgetTracker({expenses,setExpenses,categories,setCategories}){
+  const[sa,sSa]=useState(false);const[sc,sSc]=useState(false);
+  const[f,sF]=useState({description:'',amount:'',category:'',date:new Date().toISOString().split('T')[0]});
+  const[cf,sCf]=useState({name:'',emoji:'📦',budget:''});const[vm,sVm]=useState(new Date());const t=uT();
+  const mE=expenses.filter(e=>{const d=new Date(e.date);return d.getMonth()===vm.getMonth()&&d.getFullYear()===vm.getFullYear()});
+  const tS=mE.reduce((s,e)=>s+e.amount,0);const tB=categories.reduce((s,c)=>s+(c.budget||0),0);
+  const cs=categories.map(c=>({...c,spent:mE.filter(e=>e.category===c.id).reduce((s,e)=>s+e.amount,0)})).sort((a,b)=>b.spent-a.spent);
+  const p=tB>0?Math.min((tS/tB)*100,100):0;const pc=p>90?'var(--red)':p>70?'var(--org)':'var(--grn)';
+  const ae=()=>{if(!f.description||!f.amount||!f.category)return;const u=[...expenses,{id:gid(),...f,amount:parseFloat(f.amount)}];setExpenses(u);DS.set('expenses',u);sF({description:'',amount:'',category:'',date:new Date().toISOString().split('T')[0]});sSa(false);t('✅ Expense added!')};
+  const ac=()=>{if(!cf.name)return;const u=[...categories,{id:gid(),...cf,budget:parseFloat(cf.budget)||0}];setCategories(u);DS.set('categories',u);sCf({name:'',emoji:'📦',budget:''});sSc(false);t('✅ Category added!')};
+  const de=id=>{const u=expenses.filter(e=>e.id!==id);setExpenses(u);DS.set('expenses',u)};
+  return<div className="pc fin">
+    <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:18,padding:'8px 16px'}}>
+      <button className="del" onClick={()=>{const d=new Date(vm);d.setMonth(d.getMonth()-1);sVm(d)}}><IC.CL/></button>
+      <span style={{fontSize:15,fontWeight:800}}>{MO[vm.getMonth()]} {vm.getFullYear()}</span>
+      <button className="del" onClick={()=>{const d=new Date(vm);d.setMonth(d.getMonth()+1);sVm(d)}}><IC.CR/></button>
+    </div>
+    <div className="card" style={{background:'linear-gradient(135deg,var(--pri-bg),#fff)',borderTop:'3px solid var(--pri)'}}>
+      <div style={{textAlign:'center',marginBottom:8}}><div style={{fontSize:11,fontWeight:700,color:'var(--g500)'}}>TOTAL SPENDING</div><div style={{fontSize:26,fontWeight:800}}>{fE(tS)}</div>
+      {tB>0&&<div style={{fontSize:11,fontWeight:600,color:pc}}>{p.toFixed(0)}% of {fE(tB)}</div>}</div>
+      {tB>0&&<div className="pbar" style={{height:8}}><div className="pfill" style={{width:p+'%',background:pc}}/></div>}
+    </div>
+    <div className="st" style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><span>Categories</span><button className="btn btn-s btn-o" onClick={()=>sSc(true)}>+ Add</button></div>
+    <div className="card">{cs.map(c=><div className="bcat" key={c.id}><div className="ci" style={{background:(c.color||'var(--g200)')+'20'}}>{c.emoji}</div><div style={{flex:1}}><div style={{display:'flex',justifyContent:'space-between',marginBottom:2}}><span style={{fontWeight:700,fontSize:12}}>{c.name}</span><span style={{fontWeight:800,fontSize:12}}>{fE(c.spent)}</span></div>{c.budget>0&&<><div className="pbar"><div className="pfill" style={{width:Math.min((c.spent/c.budget)*100,100)+'%',background:c.spent>c.budget?'var(--red)':c.color}}/></div><div style={{fontSize:9,fontWeight:600,color:'var(--g400)',marginTop:1}}>{fE(c.budget-c.spent)} left</div></>}</div></div>)}</div>
+    <div className="st">Recent</div>
+    <div className="card">{mE.length===0?<div className="es"><div className="em">💰</div><p>No expenses yet</p></div>:mE.sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,12).map(e=>{const c=categories.find(x=>x.id===e.category);return<div key={e.id} className="bcat"><div className="ci" style={{background:c?(c.color+'20'):'var(--g100)'}}>{c?c.emoji:'📦'}</div><div style={{flex:1}}><div style={{fontWeight:700,fontSize:12}}>{e.description}</div><div style={{fontSize:10,color:'var(--g400)'}}>{e.date}</div></div><div style={{fontWeight:800,color:'var(--red)',fontSize:12}}>-{fE(e.amount)}</div><button className="del" onClick={()=>de(e.id)}><IC.Tr/></button></div>})}</div>
+    <button className="fab" onClick={()=>sSa(true)}><IC.Plus/></button>
+    {sa&&<Mod title="Add Expense" onClose={()=>sSa(false)}><div className="ig"><label className="il">Description</label><input className="inp" value={f.description} onChange={e=>sF({...f,description:e.target.value})}/></div><div className="ig"><label className="il">Amount (€)</label><input className="inp" type="number" step="0.01" value={f.amount} onChange={e=>sF({...f,amount:e.target.value})}/></div><div className="ig"><label className="il">Category</label><select className="inp" value={f.category} onChange={e=>sF({...f,category:e.target.value})}><option value="">Select...</option>{categories.map(c=><option key={c.id} value={c.id}>{c.emoji} {c.name}</option>)}</select></div><div className="ig"><label className="il">Date</label><input className="inp" type="date" value={f.date} onChange={e=>sF({...f,date:e.target.value})}/></div><button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={ae}>Add Expense</button></Mod>}
+    {sc&&<Mod title="New Category" onClose={()=>sSc(false)}><div className="ig"><label className="il">Name</label><input className="inp" value={cf.name} onChange={e=>sCf({...cf,name:e.target.value})}/></div><div className="ig"><label className="il">Emoji</label><input className="inp" value={cf.emoji} onChange={e=>sCf({...cf,emoji:e.target.value})} style={{fontSize:22}}/></div><div className="ig"><label className="il">Monthly Budget (€)</label><input className="inp" type="number" value={cf.budget} onChange={e=>sCf({...cf,budget:e.target.value})}/></div><button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={ac}>Create Category</button></Mod>}
+  </div>;
+}
+
+// ==========================================================
+// SHOPPING LIST (compact)
+// ==========================================================
+function ShoppingList({items,setItems}){
+  const[sa,sSa]=useState(false);const[f,sF]=useState({name:'',quantity:'',category:'Other'});const[q,sQ]=useState('');const t=uT();
+  const tg=id=>{const u=items.map(i=>i.id===id?{...i,checked:!i.checked}:i);setItems(u);DS.set('shopping',u)};
+  const dl=id=>{const u=items.filter(i=>i.id!==id);setItems(u);DS.set('shopping',u)};
+  const ad=()=>{if(!f.name)return;const u=[...items,{id:gid(),...f,checked:false}];setItems(u);DS.set('shopping',u);sF({name:'',quantity:'',category:'Other'});sSa(false);t('✅ Added!')};
+  const qa=e=>{if(e.key==='Enter'&&q.trim()){const u=[...items,{id:gid(),name:q.trim(),quantity:'',category:'Other',checked:false}];setItems(u);DS.set('shopping',u);sQ('');t('✅ Added!')}};
+  const cd=()=>{const u=items.filter(i=>!i.checked);setItems(u);DS.set('shopping',u);t('🗑️ Cleared!')};
+  const uc=items.filter(i=>!i.checked),ck=items.filter(i=>i.checked);const gr={};uc.forEach(i=>{if(!gr[i.category])gr[i.category]=[];gr[i.category].push(i)});
+  return<div className="pc fin">
+    <div style={{padding:'5px 16px'}}><input className="inp" placeholder="Quick add... (Enter)" value={q} onChange={e=>sQ(e.target.value)} onKeyDown={qa} style={{paddingLeft:36,background:'var(--grn-bg)',borderColor:'var(--grn)'}}/></div>
+    <div style={{display:'flex',justifyContent:'space-between',padding:'3px 16px 5px'}}><span style={{fontWeight:700,color:'var(--g500)',fontSize:12}}>{uc.length} items</span>{ck.length>0&&<button className="btn btn-s btn-o" onClick={cd}>Clear done ({ck.length})</button>}</div>
+    {Object.keys(gr).sort().map(cat=><div key={cat}><div style={{padding:'5px 16px 2px',fontSize:10,fontWeight:700,color:'var(--g400)',textTransform:'uppercase'}}>{cat}</div><div className="card" style={{margin:'0 16px 5px'}}>{gr[cat].map(i=><div className="si" key={i.id}><div className={`sc ${i.checked?'ck':''}`} onClick={()=>tg(i.id)}>{i.checked&&<IC.Chk/>}</div><div style={{flex:1}}><span style={{fontWeight:600,fontSize:13}}>{i.name}</span>{i.quantity&&<span style={{color:'var(--g400)',fontSize:11,marginLeft:5}}>{i.quantity}</span>}</div><button className="del" onClick={()=>dl(i.id)}><IC.Tr/></button></div>)}</div></div>)}
+    {uc.length===0&&ck.length===0&&<div className="es"><div className="em">🛒</div><p>List is empty!</p></div>}
+    {ck.length>0&&<><div style={{padding:'8px 16px 2px',fontSize:10,fontWeight:700,color:'var(--g400)',textTransform:'uppercase'}}>✅ Done</div><div className="card" style={{margin:'0 16px',opacity:.5}}>{ck.map(i=><div className="si" key={i.id}><div className="sc ck" onClick={()=>tg(i.id)}><IC.Chk/></div><span style={{fontWeight:600,textDecoration:'line-through',color:'var(--g400)',flex:1,fontSize:13}}>{i.name}</span><button className="del" onClick={()=>dl(i.id)}><IC.Tr/></button></div>)}</div></>}
+    <button className="fab" onClick={()=>sSa(true)}><IC.Plus/></button>
+    {sa&&<Mod title="Add Item" onClose={()=>sSa(false)}><div className="ig"><label className="il">Item</label><input className="inp" value={f.name} onChange={e=>sF({...f,name:e.target.value})} autoFocus/></div><div className="ig"><label className="il">Quantity</label><input className="inp" value={f.quantity} onChange={e=>sF({...f,quantity:e.target.value})}/></div><div className="ig"><label className="il">Category</label><select className="inp" value={f.category} onChange={e=>sF({...f,category:e.target.value})}>{SH_CATS.map(c=><option key={c}>{c}</option>)}</select></div><button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={ad}>Add</button></Mod>}
+  </div>;
+}
+
+// ==========================================================
+// RECIPES (compact)
+// ==========================================================
+function RecipeDB({recipes,setRecipes}){
+  const[sa,sSa]=useState(false);const[det,sDet]=useState(null);const[fil,sFil]=useState('All');
+  const[f,sF]=useState({name:'',emoji:'🍝',prepTime:'',cookTime:'',servings:'',ingredients:'',instructions:'',category:'Dinner',favorite:false});const t=uT();
+  const cats=['All',...RC_CATS];const flt=fil==='All'?recipes:recipes.filter(r=>r.category===fil);
+  const ad=()=>{if(!f.name)return;const u=[...recipes,{id:gid(),...f}];setRecipes(u);DS.set('recipes',u);sF({name:'',emoji:'🍝',prepTime:'',cookTime:'',servings:'',ingredients:'',instructions:'',category:'Dinner',favorite:false});sSa(false);t('✅ Saved!')};
+  const tf=id=>{const u=recipes.map(r=>r.id===id?{...r,favorite:!r.favorite}:r);setRecipes(u);DS.set('recipes',u);if(det&&det.id===id)sDet({...det,favorite:!det.favorite})};
+  const dl=id=>{const u=recipes.filter(r=>r.id!==id);setRecipes(u);DS.set('recipes',u);sDet(null);t('🗑️ Deleted')};
+  return<div className="pc fin">
+    <div className="tab-b">{cats.map(c=><button key={c} className={`tab ${fil===c?'a':''}`} onClick={()=>sFil(c)}>{c}</button>)}</div>
+    {flt.length===0?<div className="es"><div className="em">📖</div><p>No recipes yet</p></div>:<div className="rg">{flt.map(r=><div className="rc" key={r.id} onClick={()=>sDet(r)}><div className="ri" style={{background:r.favorite?'linear-gradient(135deg,#fde68a,#fbcfe8)':'linear-gradient(135deg,#e0e7ff,#dbeafe)'}}>{r.emoji}</div><div className="rif"><h3>{r.name}</h3><div className="recipe-meta" style={{display:'flex',gap:8,fontSize:10,color:'var(--g500)',fontWeight:600}}>{r.prepTime&&<span>⏱{r.prepTime}m</span>}{r.cookTime&&<span>🔥{r.cookTime}m</span>}</div></div></div>)}</div>}
+    <button className="fab" onClick={()=>sSa(true)}><IC.Plus/></button>
+    {sa&&<Mod title="New Recipe" onClose={()=>sSa(false)}>
+      <div className="ig"><label className="il">Name</label><input className="inp" value={f.name} onChange={e=>sF({...f,name:e.target.value})}/></div>
+      <div className="ig"><label className="il">Emoji</label><div style={{display:'flex',flexWrap:'wrap',gap:5}}>{RC_EM.map(em=><button key={em} onClick={()=>sF({...f,emoji:em})} style={{fontSize:20,padding:3,borderRadius:7,border:f.emoji===em?'2px solid var(--pri)':'2px solid transparent',background:f.emoji===em?'var(--pri-bg)':'var(--g50)',cursor:'pointer'}}>{em}</button>)}</div></div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:6}}><div className="ig"><label className="il">Prep</label><input className="inp" type="number" value={f.prepTime} onChange={e=>sF({...f,prepTime:e.target.value})}/></div><div className="ig"><label className="il">Cook</label><input className="inp" type="number" value={f.cookTime} onChange={e=>sF({...f,cookTime:e.target.value})}/></div><div className="ig"><label className="il">Serv</label><input className="inp" type="number" value={f.servings} onChange={e=>sF({...f,servings:e.target.value})}/></div></div>
+      <div className="ig"><label className="il">Category</label><select className="inp" value={f.category} onChange={e=>sF({...f,category:e.target.value})}>{RC_CATS.map(c=><option key={c}>{c}</option>)}</select></div>
+      <div className="ig"><label className="il">Ingredients (one/line)</label><textarea className="inp" rows={3} value={f.ingredients} onChange={e=>sF({...f,ingredients:e.target.value})}/></div>
+      <div className="ig"><label className="il">Instructions</label><textarea className="inp" rows={3} value={f.instructions} onChange={e=>sF({...f,instructions:e.target.value})}/></div>
+      <button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={ad}>Save Recipe</button>
+    </Mod>}
+    {det&&<Mod title={det.name} onClose={()=>sDet(null)}>
+      <div style={{textAlign:'center',fontSize:48,marginBottom:6}}>{det.emoji}</div>
+      <div style={{display:'flex',justifyContent:'center',gap:14,marginBottom:10}}>{det.prepTime&&<div style={{textAlign:'center'}}><div style={{fontSize:15,fontWeight:800}}>{det.prepTime}m</div><div style={{fontSize:10,color:'var(--g400)'}}>Prep</div></div>}{det.cookTime&&<div style={{textAlign:'center'}}><div style={{fontSize:15,fontWeight:800}}>{det.cookTime}m</div><div style={{fontSize:10,color:'var(--g400)'}}>Cook</div></div>}{det.servings&&<div style={{textAlign:'center'}}><div style={{fontSize:15,fontWeight:800}}>{det.servings}</div><div style={{fontSize:10,color:'var(--g400)'}}>Serv</div></div>}</div>
+      <div style={{display:'flex',gap:6,justifyContent:'center',marginBottom:12}}><span className="chip" style={{background:'var(--pri-bg)',color:'var(--pri)'}}>{det.category}</span><button className="chip" style={{background:det.favorite?'var(--red-bg)':'var(--g100)',color:det.favorite?'var(--red)':'var(--g500)',border:'none',cursor:'pointer'}} onClick={()=>tf(det.id)}>{det.favorite?'❤️':'🤍'}</button></div>
+      {det.ingredients&&<><h3 style={{fontWeight:800,fontSize:14,marginBottom:4}}>🥘 Ingredients</h3><div style={{background:'var(--grn-bg)',borderRadius:10,padding:10,marginBottom:12}}>{det.ingredients.split('\n').filter(Boolean).map((x,i)=><div key={i} style={{padding:'2px 0',fontWeight:600,fontSize:13}}>• {x}</div>)}</div></>}
+      {det.instructions&&<><h3 style={{fontWeight:800,fontSize:14,marginBottom:4}}>📝 Instructions</h3><div style={{background:'var(--blu-bg)',borderRadius:10,padding:10,lineHeight:1.6,fontWeight:600,fontSize:13}}>{det.instructions}</div></>}
+      <button className="btn btn-d" style={{width:'100%',justifyContent:'center',marginTop:12}} onClick={()=>dl(det.id)}>Delete</button>
+    </Mod>}
+  </div>;
+}
+
+// ==========================================================
+// CALENDAR (compact)
+// ==========================================================
+function CalendarMod({events,setEvents,family}){
+  const[vD,sVD]=useState(new Date());const[sa,sSa]=useState(false);const[sel,sSel]=useState(null);
+  const[f,sF]=useState({title:'',date:'',time:'',member:'',color:'var(--blu)'});const t=uT();
+  const y=vD.getFullYear(),mo=vD.getMonth();const fi=new Date(y,mo,1),la=new Date(y,mo+1,0);const off=(fi.getDay()+6)%7;
+  const days=[];for(let i=off-1;i>=0;i--)days.push({d:new Date(y,mo,-i),o:true});for(let i=1;i<=la.getDate();i++)days.push({d:new Date(y,mo,i),o:false});while(days.length<42)days.push({d:new Date(y,mo+1,days.length-off-la.getDate()+1),o:true});
+  const ts=new Date().toISOString().split('T')[0];const evF=ds=>events.filter(e=>e.date===ds);
+  const CL=['var(--blu)','var(--grn)','var(--pnk)','var(--org)','var(--pri)','var(--tea)','var(--red)'];
+  const ad=()=>{if(!f.title||!f.date)return;const u=[...events,{id:gid(),...f}];setEvents(u);DS.set('events',u);sF({title:'',date:'',time:'',member:'',color:'var(--blu)'});sSa(false);t('✅ Added!')};
+  const dl=id=>{const u=events.filter(e=>e.id!==id);setEvents(u);DS.set('events',u)};
+  const sE=sel?evF(sel):[];
+  return<div className="pc fin">
+    <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:18,padding:'8px 16px'}}><button className="del" onClick={()=>{const d=new Date(vD);d.setMonth(d.getMonth()-1);sVD(d)}}><IC.CL/></button><span style={{fontSize:15,fontWeight:800}}>{MO[mo]} {y}</span><button className="del" onClick={()=>{const d=new Date(vD);d.setMonth(d.getMonth()+1);sVD(d)}}><IC.CR/></button></div>
+    <div style={{padding:'0 12px'}}><div className="cg">{DS2.map(d=><div key={d} className="cdh">{d}</div>)}{days.map((x,i)=>{const ds=x.d.toISOString().split('T')[0];const ev=evF(ds);const iT=ds===ts;const iS=ds===sel;return<div key={i} className={`cd ${iT?'tod':''} ${x.o?'om':''}`} style={iS&&!iT?{background:'var(--pri-bg)',fontWeight:800}:{}} onClick={()=>sSel(ds)}>{x.d.getDate()}{ev.length>0&&<div style={{display:'flex',gap:2}}>{ev.slice(0,3).map((e,j)=><div key={j} className="cdt" style={{background:iT?'#fff':(e.color||'var(--blu)')}}/>)}</div>}</div>})}</div></div>
+    {sel&&<div style={{padding:'5px 0'}}><div className="st">{new Date(sel+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</div>{sE.length===0?<div style={{padding:'14px',textAlign:'center',color:'var(--g400)',fontWeight:600,fontSize:12}}>No events</div>:<div className="card">{sE.map(ev=>{const m=family.find(x=>x.id===ev.member);return<div key={ev.id} style={{display:'flex',alignItems:'center',gap:8,padding:'7px 0',borderBottom:'1px solid var(--g50)'}}><div style={{width:3,height:28,borderRadius:2,background:ev.color||'var(--blu)'}}/><div style={{flex:1}}><div style={{fontWeight:700,fontSize:13}}>{ev.title}</div><div style={{fontSize:11,color:'var(--g400)'}}>{ev.time&&<span>🕐 {ev.time}</span>}{m&&<span> • {m.emoji} {m.name}</span>}</div></div><button className="del" onClick={()=>dl(ev.id)}><IC.Tr/></button></div>})}</div>}</div>}
+    <button className="fab" onClick={()=>{sF({...f,date:sel||ts});sSa(true)}}><IC.Plus/></button>
+    {sa&&<Mod title="New Event" onClose={()=>sSa(false)}><div className="ig"><label className="il">Title</label><input className="inp" value={f.title} onChange={e=>sF({...f,title:e.target.value})}/></div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}><div className="ig"><label className="il">Date</label><input className="inp" type="date" value={f.date} onChange={e=>sF({...f,date:e.target.value})}/></div><div className="ig"><label className="il">Time</label><input className="inp" type="time" value={f.time} onChange={e=>sF({...f,time:e.target.value})}/></div></div><div className="ig"><label className="il">Member</label><select className="inp" value={f.member} onChange={e=>sF({...f,member:e.target.value})}><option value="">Everyone</option>{family.map(m=><option key={m.id} value={m.id}>{m.emoji} {m.name}</option>)}</select></div><div className="ig"><label className="il">Color</label><div style={{display:'flex',gap:5}}>{CL.map(c=><button key={c} onClick={()=>sF({...f,color:c})} style={{width:26,height:26,borderRadius:'50%',background:c,border:f.color===c?'3px solid var(--g800)':'3px solid transparent',cursor:'pointer'}}/>)}</div></div><button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:8}} onClick={ad}>Add Event</button></Mod>}
+  </div>;
+}
+
+// ==========================================================
+// MEAL PLANNER (compact)
+// ==========================================================
+function MealPlanner({meals,setMeals,recipes,setItems,items}){
+  const[wo,sWo]=useState(0);const[pk,sPk]=useState(null);const t=uT();const[cv,sCv]=useState('');
+  const ws=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+wo*7);d.setHours(0,0,0,0);return d};
+  const w=ws();const wd=DA.map((n,i)=>{const d=new Date(w);d.setDate(d.getDate()+i);return{name:n,date:d.toISOString().split('T')[0]}});
+  const types=['Breakfast','Lunch','Dinner','Snack'];
+  const gm=(d,ty)=>meals.find(m=>m.date===d&&m.type===ty);
+  const sm=(d,ty,rId,rN)=>{const e=meals.filter(m=>!(m.date===d&&m.type===ty));const u=[...e,{id:gid(),date:d,type:ty,recipeId:rId,recipeName:rN}];setMeals(u);DS.set('meals',u);sPk(null);t('✅ Planned!')};
+  const rm=(d,ty)=>{const u=meals.filter(m=>!(m.date===d&&m.type===ty));setMeals(u);DS.set('meals',u)};
+  const genShop=()=>{const wm=wd.flatMap(x=>types.map(ty=>gm(x.date,ty)).filter(Boolean));const rIds=[...new Set(wm.map(m=>m.recipeId).filter(Boolean))];const rr=recipes.filter(r=>rIds.includes(r.id));let ni=[];rr.forEach(r=>{if(r.ingredients)r.ingredients.split('\n').filter(Boolean).forEach(ig=>{if(!items.some(i=>i.name.toLowerCase()===ig.trim().toLowerCase()&&!i.checked))ni.push({id:gid(),name:ig.trim(),quantity:'',category:'Other',checked:false})})});if(ni.length>0){const u=[...items,...ni];setItems(u);DS.set('shopping',u);t(`🛒 ${ni.length} items added!`)}else t('No new ingredients')};
+  return<div className="pc fin">
+    <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:14,padding:'8px 16px'}}><button className="del" onClick={()=>sWo(wo-1)}><IC.CL/></button><span style={{fontSize:13,fontWeight:800}}>{new Date(w).toLocaleDateString('en-US',{month:'short',day:'numeric'})} — {new Date(new Date(w).getTime()+6*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span><button className="del" onClick={()=>sWo(wo+1)}><IC.CR/></button></div>
+    <div style={{padding:'0 16px 6px',textAlign:'center'}}><button className="btn btn-s btn-g" onClick={genShop}>🛒 Generate Shopping List</button></div>
+    {wd.map(x=>{const iT=x.date===new Date().toISOString().split('T')[0];return<div key={x.date} style={{borderRadius:'var(--rad-s)',border:iT?'2px solid var(--pri)':'1px solid var(--g100)',margin:'0 16px 6px',overflow:'hidden'}}><div style={{padding:'8px 12px',fontWeight:800,fontSize:13,display:'flex',justifyContent:'space-between',background:iT?'var(--pri-bg)':'var(--g50)'}}><span>{x.name}</span><span style={{fontSize:11,color:'var(--g400)'}}>{x.date.slice(5)}</span></div>{types.map(ty=>{const ml=gm(x.date,ty);return<div key={ty} style={{display:'flex',alignItems:'center',gap:8,padding:'6px 12px',borderTop:'1px solid var(--g50)',fontSize:12}}><span style={{fontWeight:700,color:'var(--g400)',width:60,fontSize:10,textTransform:'uppercase',flexShrink:0}}>{ty}</span>{ml?<div style={{flex:1,display:'flex',justifyContent:'space-between',alignItems:'center'}}><span style={{fontWeight:700,fontSize:12}}>{ml.recipeName}</span><button className="del" onClick={()=>rm(x.date,ty)} style={{fontSize:11}}>✕</button></div>:<button style={{flex:1,textAlign:'left',background:'none',border:'none',color:'var(--g400)',cursor:'pointer',fontFamily:'inherit',fontWeight:600,fontSize:12}} onClick={()=>sPk({day:x.date,type:ty})}>+ add</button>}</div>})}</div>})}
+    {pk&&<Mod title={`Pick ${pk.type}`} onClose={()=>sPk(null)}>
+      {recipes.length>0&&<div>{recipes.map(r=><div key={r.id} style={{display:'flex',alignItems:'center',gap:8,padding:'8px 0',borderBottom:'1px solid var(--g50)',cursor:'pointer'}} onClick={()=>sm(pk.day,pk.type,r.id,r.emoji+' '+r.name)}><span style={{fontSize:20}}>{r.emoji}</span><div><div style={{fontWeight:700,fontSize:13}}>{r.name}</div><div style={{fontSize:10,color:'var(--g400)'}}>{r.category}</div></div></div>)}</div>}
+      <div style={{borderTop:'1px solid var(--g200)',marginTop:10,paddingTop:10,display:'flex',gap:6}}><input className="inp" placeholder="Custom meal..." value={cv} onChange={e=>sCv(e.target.value)} style={{flex:1}}/><button className="btn btn-s btn-p" onClick={()=>{if(cv.trim()){sm(pk.day,pk.type,null,cv.trim());sCv('')}}}>Add</button></div>
+    </Mod>}
+  </div>;
+}
+
+// ==========================================================
+// WISHLIST (compact)
+// ==========================================================
+function WishlistMod({items,setItems,family}){
+  const[sa,sSa]=useState(false);const[f,sF]=useState({name:'',price:'',priority:'medium',link:'',member:'',notes:''});const[fil,sFil]=useState('all');const t=uT();
+  const pC={high:{c:'var(--red)',bg:'var(--red-bg)',l:'!!'},medium:{c:'var(--org)',bg:'var(--org-bg)',l:'!'},low:{c:'var(--grn)',bg:'var(--grn-bg)',l:'·'}};
+  const ad=()=>{if(!f.name)return;const u=[...items,{id:gid(),...f,price:parseFloat(f.price)||0,purchased:false}];setItems(u);DS.set('wishlist',u);sF({name:'',price:'',priority:'medium',link:'',member:'',notes:''});sSa(false);t('✅ Added!')};
+  const tg=id=>{const u=items.map(i=>i.id===id?{...i,purchased:!i.purchased}:i);setItems(u);DS.set('wishlist',u)};
+  const dl=id=>{const u=items.filter(i=>i.id!==id);setItems(u);DS.set('wishlist',u)};
+  const flt=fil==='all'?items:fil==='purchased'?items.filter(i=>i.purchased):items.filter(i=>!i.purchased&&i.priority===fil);
+  const tc=items.filter(i=>!i.purchased).reduce((s,i)=>s+i.price,0);
+  return<div className="pc fin">
+    <div style={{padding:'4px 16px 8px',display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><span style={{fontSize:12,fontWeight:700,color:'var(--g500)'}}>Total</span><div style={{fontSize:20,fontWeight:800,color:'var(--pri)'}}>{fE(tc)}</div></div><div style={{fontSize:28}}>🌟</div></div>
+    <div className="tab-b">{[['all','All'],['high','🔴'],['medium','🟡'],['low','🟢'],['purchased','✅']].map(([k,l])=><button key={k} className={`tab ${fil===k?'a':''}`} onClick={()=>sFil(k)}>{l}</button>)}</div>
+    <div style={{padding:'0 16px'}}>{flt.length===0?<div className="es"><div className="em">🌟</div><p>Empty!</p></div>:flt.sort((a,b)=>{const p={high:0,medium:1,low:2};return(p[a.priority]||1)-(p[b.priority]||1)}).map(i=>{const pr=pC[i.priority]||pC.medium;const m=family.find(x=>x.id===i.member);return<div key={i.id} style={{display:'flex',alignItems:'center',gap:8,padding:10,borderRadius:'var(--rad-s)',background:'var(--g50)',marginBottom:6,...(i.purchased?{opacity:.5}:{})}}><div style={{width:26,height:26,borderRadius:7,background:pr.bg,color:pr.c,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,fontSize:12,flexShrink:0}}>{pr.l}</div><div style={{flex:1}}><div style={{fontWeight:700,fontSize:13,textDecoration:i.purchased?'line-through':'none'}}>{i.name}{m&&<span style={{fontSize:12,marginLeft:3}}>{m.emoji}</span>}</div><div style={{display:'flex',gap:5,alignItems:'center',marginTop:1}}>{i.price>0&&<span style={{fontWeight:800,color:'var(--pri)',fontSize:12}}>{fE(i.price)}</span>}{i.link&&<a href={i.link} target="_blank" style={{color:'var(--blu)',fontSize:10,fontWeight:600}}>🔗</a>}</div>{i.notes&&<div style={{fontSize:10,color:'var(--g400)',marginTop:1}}>{i.notes}</div>}</div><button className="del" onClick={()=>tg(i.id)}>{i.purchased?'↩️':'✅'}</button><button className="del" onClick={()=>dl(i.id)}><IC.Tr/></button></div>})}</div>
+    <button className="fab" onClick={()=>sSa(true)}><IC.Plus/></button>
+    {sa&&<Mod title="Add Wish" onClose={()=>sSa(false)}><div className="ig"><label className="il">What?</label><input className="inp" value={f.name} onChange={e=>sF({...f,name:e.target.value})}/></div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}><div className="ig"><label className="il">Price €</label><input className="inp" type="number" value={f.price} onChange={e=>sF({...f,price:e.target.value})}/></div><div className="ig"><label className="il">Priority</label><select className="inp" value={f.priority} onChange={e=>sF({...f,priority:e.target.value})}><option value="high">🔴 High</option><option value="medium">🟡 Med</option><option value="low">🟢 Low</option></select></div></div><div className="ig"><label className="il">For</label><select className="inp" value={f.member} onChange={e=>sF({...f,member:e.target.value})}><option value="">Everyone</option>{family.map(m=><option key={m.id} value={m.id}>{m.emoji} {m.name}</option>)}</select></div><div className="ig"><label className="il">Link</label><input className="inp" value={f.link} onChange={e=>sF({...f,link:e.target.value})}/></div><div className="ig"><label className="il">Notes</label><textarea className="inp" rows={2} value={f.notes} onChange={e=>sF({...f,notes:e.target.value})}/></div><button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={ad}>Add 🌟</button></Mod>}
+  </div>;
+}
+
+// ==========================================================
+// TO-DO LIST (v2 - week/month views, recurring logic)
+// ==========================================================
+function TodoMod({todos,setTodos,family}){
+  const[sa,sSa]=useState(false);const[view,sView]=useState('week'); // week | month | all
+  const[catFil,sCatFil]=useState('All');const[weekOff,sWeekOff]=useState(0);const[monthOff,sMonthOff]=useState(0);
+  const[f,sF]=useState({title:'',description:'',assignee:'',priority:'medium',dueDate:'',category:'Household',recur:'none'});
+  const[editId,sEditId]=useState(null); // null=add mode, id=edit mode
+  const t=uT();
+  const TODO_CATS=['All','Household','Admin','Child','Personal','Other'];
+  const RECUR_OPTS=[{v:'none',l:'One-time'},{v:'daily',l:'Daily'},{v:'weekly',l:'Weekly'},{v:'biweekly',l:'Bi-weekly'},{v:'monthly',l:'Monthly'},{v:'quarterly',l:'Quarterly'},{v:'yearly',l:'Yearly'}];
+  const priC={high:'var(--red)',medium:'var(--org)',low:'var(--grn)'};
+  const priE={high:'🔴',medium:'🟡',low:'🟢'};
+  const catE={Household:'🏠',Admin:'📋',Child:'👶',Personal:'🧑',Other:'📌'};
+
+  // Helper: get week start (Monday)
+  const getWeekStart=(off)=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);d.setHours(0,0,0,0);return d};
+  const getMonthStart=(off)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+off);d.setHours(0,0,0,0);return d};
+
+  // Determine if a task is relevant for a given date range based on recurrence
+  const isTaskInPeriod=(task,startDate,endDate)=>{
+    // One-time tasks: check due date
+    if(!task.recur||task.recur==='none'){
+      if(!task.dueDate)return true; // no date = always visible
+      const dd=new Date(task.dueDate);
+      return dd>=startDate&&dd<=endDate;
+    }
+    // Recurring tasks are always relevant for any period
+    return true;
+  };
+
+  // Completions as state so React re-renders on change
+  const[comp,sComp]=useState(()=>DS.get('todoCompletions',{}));
+
+  const toggleComplete=(taskId,periodStart)=>{
+    const key=taskId+'_'+periodStart.toISOString().split('T')[0];
+    const newC={...comp};
+    if(newC[key]){delete newC[key]}else{newC[key]=new Date().toISOString()}
+    DS.set('todoCompletions',newC);
+    sComp(newC);
+    // For non-recurring, also toggle the task itself
+    const task=todos.find(td=>td.id===taskId);
+    if(task&&(!task.recur||task.recur==='none')){
+      const u=todos.map(td=>td.id===taskId?{...td,done:!td.done,completedAt:!td.done?new Date().toISOString():null}:td);
+      setTodos(u);DS.set('todos',u);
+    }
+  };
+
+  const resetForm=()=>sF({title:'',description:'',assignee:'',priority:'medium',dueDate:'',category:'Household',recur:'none'});
+  const ad=()=>{if(!f.title)return;const u=[...todos,{id:gid(),...f,done:false,createdAt:new Date().toISOString()}];setTodos(u);DS.set('todos',u);resetForm();sSa(false);sEditId(null);t('✅ Task created!')};
+  const saveEdit=()=>{if(!f.title||!editId)return;const u=todos.map(td=>td.id===editId?{...td,...f}:td);setTodos(u);DS.set('todos',u);resetForm();sSa(false);sEditId(null);t('✏️ Task updated!')};
+  const openEdit=(td)=>{sF({title:td.title||'',description:td.description||'',assignee:td.assignee||'',priority:td.priority||'medium',dueDate:td.dueDate||'',category:td.category||'Household',recur:td.recur||'none',recurDay:td.recurDay});sEditId(td.id);sSa(true)};
+  const dl=id=>{const u=todos.filter(td=>td.id!==id);setTodos(u);DS.set('todos',u)};
+  const claim=(id,uid)=>{const u=todos.map(td=>td.id===id?{...td,assignee:uid}:td);setTodos(u);DS.set('todos',u);t('👤 Claimed!')};
+
+  // Get tasks for a specific day (considering recurrence)
+  const getTasksForDay=(date,allTasks)=>{
+    const dow=((date.getDay()+6)%7); // 0=Mon
+    const dom=date.getDate();
+    const month=date.getMonth();
+    return allTasks.filter(task=>{
+      if(catFil!=='All'&&task.category!==catFil)return false;
+      if(!task.recur||task.recur==='none'){
+        if(!task.dueDate)return false;
+        return task.dueDate===date.toISOString().split('T')[0];
+      }
+      if(task.recur==='daily')return true;
+      if(task.recur==='weekly')return task.recurDay!==undefined?task.recurDay===dow:dow===0;
+      if(task.recur==='biweekly'){const wn=Math.floor((date.getTime()-new Date(2024,0,1).getTime())/(7*864e5));return(wn%2===0)&&(task.recurDay!==undefined?task.recurDay===dow:dow===0)}
+      if(task.recur==='monthly')return dom===1||dom===(task.recurDay||1);
+      if(task.recur==='quarterly')return(month%3===0)&&dom<=7;
+      if(task.recur==='yearly')return dom<=7&&month===0;
+      return false;
+    });
+  };
+
+  // Unassigned tasks (no date, no recurrence)
+  const generalTasks=todos.filter(td=>(!td.recur||td.recur==='none')&&!td.dueDate);
+
+  const todayStr=new Date().toISOString().split('T')[0];
+
+  // Render a single task item
+  const TaskItem=({td,periodKey})=>{
+    const m=family.find(x=>x.id===td.assignee);
+    const isDone=periodKey?!!comp[td.id+'_'+periodKey]:(td.done);
+    return<div style={{display:'flex',alignItems:'flex-start',gap:8,padding:'7px 0',borderBottom:'1px solid var(--g50)',opacity:isDone?.55:1}}>
+      <div className="todo-pri" style={{background:priC[td.priority]||'var(--org)',minHeight:32}}/>
+      <div className={`sc ${isDone?'ck':''}`} onClick={()=>{if(periodKey){toggleComplete(td.id,new Date(periodKey))}else{const u=todos.map(x=>x.id===td.id?{...x,done:!x.done}:x);setTodos(u);DS.set('todos',u)}}} style={{marginTop:1}}>{isDone&&<IC.Chk/>}</div>
+      <div style={{flex:1}}>
+        <div style={{fontWeight:700,fontSize:12,textDecoration:isDone?'line-through':'none',color:isDone?'var(--g400)':'var(--g800)'}}>{td.title}</div>
+        <div style={{display:'flex',flexWrap:'wrap',gap:3,marginTop:2,alignItems:'center'}}>
+          <span style={{fontSize:9,fontWeight:700,padding:'1px 6px',borderRadius:6,background:'var(--g100)',color:'var(--g500)'}}>{catE[td.category]||'📌'} {td.category}</span>
+          {td.recur&&td.recur!=='none'&&<span className="recur-badge">🔄 {td.recur}</span>}
+          {m?<span style={{fontSize:9,fontWeight:700,color:m.color}}>{m.emoji} {m.name}</span>:
+            <span style={{display:'flex',gap:1}}>{family.slice(0,2).map(fm=><button key={fm.id} onClick={e=>{e.stopPropagation();claim(td.id,fm.id)}} style={{background:'none',border:'none',cursor:'pointer',fontSize:12,opacity:.4,padding:0}}>{fm.emoji}</button>)}</span>}
+        </div>
+      </div>
+      <button className="del" onClick={()=>openEdit(td)} style={{fontSize:10,marginRight:2}}><IC.Ed/></button>
+      <button className="del" onClick={()=>dl(td.id)} style={{fontSize:10}}><IC.Tr/></button>
+    </div>;
+  };
+
+  // ====== WEEK VIEW ======
+  const renderWeek=()=>{
+    const ws=getWeekStart(weekOff);
+    const days=DA.map((name,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return{name,short:DS2[i],date:d,dateStr:d.toISOString().split('T')[0]}});
+    const isThisWeek=weekOff===0;
+    return<>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:14,padding:'6px 16px'}}>
+        <button className="del" onClick={()=>sWeekOff(weekOff-1)}><IC.CL/></button>
+        <div style={{textAlign:'center'}}><span style={{fontSize:13,fontWeight:800}}>{isThisWeek?'This Week':'Week of '}{new Date(ws).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>
+        <button className="del" onClick={()=>sWeekOff(weekOff+1)}><IC.CR/></button>
+      </div>
+      {days.map(day=>{
+        const tasks=getTasksForDay(day.date,todos);
+        const isToday=day.dateStr===todayStr;
+        const openTasks=tasks.filter(td=>!comp[td.id+'_'+day.dateStr]);
+        const doneTasks=tasks.filter(td=>!!comp[td.id+'_'+day.dateStr]);
+        return<div key={day.dateStr} style={{margin:'0 16px 6px',borderRadius:'var(--rad-s)',border:isToday?'2px solid var(--pri)':'1px solid var(--g100)',overflow:'hidden'}}>
+          <div style={{padding:'7px 12px',display:'flex',justifyContent:'space-between',alignItems:'center',background:isToday?'var(--pri-bg)':'var(--g50)'}}>
+            <span style={{fontWeight:800,fontSize:13,color:isToday?'var(--pri)':'var(--g800)'}}>{day.name}{isToday&&' (today)'}</span>
+            <div style={{display:'flex',gap:6,alignItems:'center'}}>
+              {openTasks.length>0&&<span style={{fontSize:10,fontWeight:700,color:'var(--grn)',background:'var(--grn-bg)',padding:'1px 8px',borderRadius:10}}>{openTasks.length} open</span>}
+              {doneTasks.length>0&&<span style={{fontSize:10,fontWeight:700,color:'var(--g400)',background:'var(--g100)',padding:'1px 8px',borderRadius:10}}>✓ {doneTasks.length}</span>}
+            </div>
+          </div>
+          <div style={{padding:'2px 12px 6px'}}>
+            {tasks.length===0&&<div style={{padding:'8px 0',fontSize:11,color:'var(--g400)',fontWeight:600}}>No tasks</div>}
+            {openTasks.map(td=><TaskItem key={td.id} td={td} periodKey={day.dateStr}/>)}
+            {doneTasks.length>0&&<div style={{borderTop:'1px dashed var(--g200)',marginTop:4,paddingTop:4}}>
+              <div style={{fontSize:9,fontWeight:700,color:'var(--g400)',textTransform:'uppercase',marginBottom:2}}>Done</div>
+              {doneTasks.map(td=><TaskItem key={td.id} td={td} periodKey={day.dateStr}/>)}
+            </div>}
+          </div>
+        </div>;
+      })}
+      {/* General (undated) tasks */}
+      {generalTasks.length>0&&<>
+        <div className="st" style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><span>📋 General Tasks</span><span style={{fontSize:11,fontWeight:700,color:'var(--g400)'}}>{generalTasks.filter(td=>!td.done).length} open</span></div>
+        <div style={{padding:'0 16px'}}>{generalTasks.filter(td=>!td.done).map(td=><TaskItem key={td.id} td={td}/>)}{generalTasks.filter(td=>td.done).length>0&&<div style={{borderTop:'1px dashed var(--g200)',marginTop:4,paddingTop:4}}><div style={{fontSize:9,fontWeight:700,color:'var(--g400)',textTransform:'uppercase',marginBottom:2}}>Done</div>{generalTasks.filter(td=>td.done).map(td=><TaskItem key={td.id} td={td}/>)}</div>}</div>
+      </>}
+    </>;
+  };
+
+  // ====== MONTH VIEW (calendar) ======
+  const renderMonth=()=>{
+    const ms=getMonthStart(monthOff);
+    const y=ms.getFullYear(),mo=ms.getMonth();
+    const firstDay=new Date(y,mo,1);const lastDay=new Date(y,mo+1,0);
+    const startOff=(firstDay.getDay()+6)%7;
+    const calDays=[];
+    for(let i=startOff-1;i>=0;i--)calDays.push({d:new Date(y,mo,-i),o:true});
+    for(let i=1;i<=lastDay.getDate();i++)calDays.push({d:new Date(y,mo,i),o:false});
+    while(calDays.length<42)calDays.push({d:new Date(y,mo+1,calDays.length-startOff-lastDay.getDate()+1),o:true});
+
+    // Count tasks per day
+    const dayData={};
+    calDays.filter(x=>!x.o).forEach(x=>{
+      const ds=x.d.toISOString().split('T')[0];
+      const tasks=getTasksForDay(x.d,todos);
+      const open=tasks.filter(td=>!comp[td.id+'_'+ds]).length;
+      const done=tasks.filter(td=>!!comp[td.id+'_'+ds]).length;
+      dayData[ds]={tasks,open,done,total:tasks.length};
+    });
+
+    // Month stats
+    const monthTasks=todos.filter(td=>{
+      if(catFil!=='All'&&td.category!==catFil)return false;
+      if(td.recur==='monthly'||td.recur==='quarterly'||td.recur==='yearly')return true;
+      if((!td.recur||td.recur==='none')&&td.dueDate){const dd=new Date(td.dueDate);return dd.getMonth()===mo&&dd.getFullYear()===y}
+      return false;
+    });
+    const monthDoneCount=Object.keys(comp).filter(k=>{const parts=k.split('_');const dateStr=parts[parts.length-1];if(!dateStr)return false;const d=new Date(dateStr);return d.getMonth()===mo&&d.getFullYear()===y}).length;
+
+    return<>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:18,padding:'6px 16px'}}>
+        <button className="del" onClick={()=>sMonthOff(monthOff-1)}><IC.CL/></button>
+        <span style={{fontSize:14,fontWeight:800}}>{MO[mo]} {y}</span>
+        <button className="del" onClick={()=>sMonthOff(monthOff+1)}><IC.CR/></button>
+      </div>
+
+      {/* Month summary */}
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:6,padding:'0 16px',marginBottom:8}}>
+        <div style={{padding:8,borderRadius:'var(--rad-s)',background:'var(--pri-bg)',textAlign:'center'}}><div style={{fontSize:16,fontWeight:800,color:'var(--pri)'}}>{monthTasks.length}</div><div style={{fontSize:9,fontWeight:700,color:'var(--pri)'}}>Tasks</div></div>
+        <div style={{padding:8,borderRadius:'var(--rad-s)',background:'var(--grn-bg)',textAlign:'center'}}><div style={{fontSize:16,fontWeight:800,color:'var(--grn)'}}>{monthDoneCount}</div><div style={{fontSize:9,fontWeight:700,color:'var(--grn)'}}>Done</div></div>
+        <div style={{padding:8,borderRadius:'var(--rad-s)',background:'var(--org-bg)',textAlign:'center'}}><div style={{fontSize:16,fontWeight:800,color:'var(--org)'}}>{Math.max(monthTasks.length-monthDoneCount,0)}</div><div style={{fontSize:9,fontWeight:700,color:'var(--org)'}}>Open</div></div>
+      </div>
+
+      {/* Calendar grid */}
+      <div style={{padding:'0 12px'}}><div className="cg">
+        {DS2.map(d=><div key={d} className="cdh">{d}</div>)}
+        {calDays.map((x,i)=>{
+          const ds=x.d.toISOString().split('T')[0];const isT=ds===todayStr;const dd=dayData[ds];
+          return<div key={i} className={`cd ${isT?'tod':''} ${x.o?'om':''}`} style={{position:'relative',minHeight:38}}>
+            <span>{x.d.getDate()}</span>
+            {dd&&dd.total>0&&<div style={{display:'flex',gap:1,justifyContent:'center'}}>
+              {dd.open>0&&<div style={{width:5,height:5,borderRadius:'50%',background:isT?'#fff':'var(--org)'}}/>}
+              {dd.done>0&&<div style={{width:5,height:5,borderRadius:'50%',background:isT?'rgba(255,255,255,.5)':'var(--grn)'}}/>}
+            </div>}
+          </div>;
+        })}
+      </div></div>
+
+      {/* Monthly recurring tasks checklist */}
+      <div className="st">Monthly Tasks</div>
+      <div style={{padding:'0 16px'}}>
+        {monthTasks.length===0?<div style={{padding:12,textAlign:'center',color:'var(--g400)',fontSize:12,fontWeight:600}}>No monthly tasks</div>:
+        monthTasks.map(td=>{
+          const periodKey=`${y}-${String(mo+1).padStart(2,'0')}-01`;
+          const isDone=!!comp[td.id+'_'+periodKey];
+          const m=family.find(x=>x.id===td.assignee);
+          return<div key={td.id} style={{display:'flex',alignItems:'center',gap:8,padding:'8px 0',borderBottom:'1px solid var(--g50)',opacity:isDone?.5:1}}>
+            <div className={`sc ${isDone?'ck':''}`} onClick={()=>{const key=td.id+'_'+periodKey;const nc={...comp};if(nc[key])delete nc[key];else nc[key]=new Date().toISOString();DS.set('todoCompletions',nc);sComp(nc)}} style={{width:22,height:22}}>{isDone&&<IC.Chk/>}</div>
+            <div style={{flex:1}}>
+              <div style={{fontWeight:700,fontSize:12,textDecoration:isDone?'line-through':'none'}}>{td.title}</div>
+              <div style={{display:'flex',gap:3,alignItems:'center',marginTop:1}}>
+                <span style={{fontSize:9,fontWeight:700,padding:'1px 6px',borderRadius:6,background:'var(--g100)',color:'var(--g500)'}}>{td.category}</span>
+                {td.recur&&td.recur!=='none'&&<span className="recur-badge">🔄 {td.recur}</span>}
+                {m&&<span style={{fontSize:9,fontWeight:700,color:m.color}}>{m.emoji}</span>}
+              </div>
+            </div>
+            <span style={{display:'flex',gap:1}}>{family.slice(0,2).map(fm=><button key={fm.id} onClick={()=>claim(td.id,fm.id)} style={{background:'none',border:'none',cursor:'pointer',fontSize:11,opacity:td.assignee===fm.id?1:.3,padding:0}}>{fm.emoji}</button>)}</span>
+          </div>;
+        })}
+      </div>
+    </>;
+  };
+
+  // ====== ALL VIEW ======
+  const renderAll=()=>{
+    let filtered=catFil!=='All'?todos.filter(td=>td.category===catFil):todos;
+    const open=filtered.filter(td=>!td.done).sort((a,b)=>{const p={high:0,medium:1,low:2};return(p[a.priority]||1)-(p[b.priority]||1)});
+    const done=filtered.filter(td=>td.done);
+    return<div style={{padding:'0 16px'}}>
+      {open.length===0&&done.length===0&&<div className="es"><div className="em">✅</div><p>No tasks!</p></div>}
+      {open.map(td=><TaskItem key={td.id} td={td}/>)}
+      {done.length>0&&<><div style={{borderTop:'1px dashed var(--g200)',marginTop:8,paddingTop:6}}><div style={{fontSize:10,fontWeight:700,color:'var(--g400)',textTransform:'uppercase',marginBottom:4}}>Completed ({done.length})</div></div>{done.slice(0,20).map(td=><TaskItem key={td.id} td={td}/>)}</>}
+    </div>;
+  };
+
+  const openCount=todos.filter(td=>!td.done).length;
+
+  return<div className="pc fin">
+    <div style={{display:'flex',justifyContent:'center',gap:4,padding:'4px 16px 6px'}}>
+      {['week','month','all'].map(v=><button key={v} className={`btn btn-s ${view===v?'btn-p':'btn-o'}`} onClick={()=>sView(v)} style={{flex:1,justifyContent:'center'}}>{{week:'📅 Week',month:'🗓️ Month',all:'📋 All'}[v]}</button>)}
+    </div>
+    <div className="tab-b" style={{marginBottom:4}}>
+      {TODO_CATS.map(c=><button key={c} className={`tab ${catFil===c?'a':''}`} onClick={()=>sCatFil(c)}>{c==='All'?'All':catE[c]||'📌'} {c}</button>)}
+    </div>
+
+    {view==='week'&&renderWeek()}
+    {view==='month'&&renderMonth()}
+    {view==='all'&&renderAll()}
+
+    <button className="fab" onClick={()=>{resetForm();sEditId(null);sSa(true)}}><IC.Plus/></button>
+    {sa&&<Mod title={editId?"Edit Task":"New Task"} onClose={()=>{sSa(false);sEditId(null);resetForm()}}>
+      <div className="ig"><label className="il">Task</label><input className="inp" placeholder="e.g. Clean the kitchen" value={f.title} onChange={e=>sF({...f,title:e.target.value})}/></div>
+      <div className="ig"><label className="il">Description</label><textarea className="inp" rows={2} value={f.description} onChange={e=>sF({...f,description:e.target.value})}/></div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}>
+        <div className="ig"><label className="il">Priority</label><select className="inp" value={f.priority} onChange={e=>sF({...f,priority:e.target.value})}><option value="high">🔴 High</option><option value="medium">🟡 Medium</option><option value="low">🟢 Low</option></select></div>
+        <div className="ig"><label className="il">Category</label><select className="inp" value={f.category} onChange={e=>sF({...f,category:e.target.value})}>{TODO_CATS.filter(c=>c!=='All').map(c=><option key={c}>{c}</option>)}</select></div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}>
+        <div className="ig"><label className="il">Assignee</label><select className="inp" value={f.assignee} onChange={e=>sF({...f,assignee:e.target.value})}><option value="">Unassigned</option>{family.map(m=><option key={m.id} value={m.id}>{m.emoji} {m.name}</option>)}</select></div>
+        <div className="ig"><label className="il">Due Date</label><input className="inp" type="date" value={f.dueDate} onChange={e=>sF({...f,dueDate:e.target.value})}/></div>
+      </div>
+      <div className="ig"><label className="il">Recurring</label><select className="inp" value={f.recur} onChange={e=>sF({...f,recur:e.target.value})}>{RECUR_OPTS.map(o=><option key={o.v} value={o.v}>{o.l}</option>)}</select></div>
+      {f.recur==='weekly'&&<div className="ig"><label className="il">Which day?</label><select className="inp" value={f.recurDay||0} onChange={e=>sF({...f,recurDay:parseInt(e.target.value)})}>{DA.map((d,i)=><option key={i} value={i}>{d}</option>)}</select></div>}
+      <button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={editId?saveEdit:ad}>{editId?'Save Changes ✏️':'Create Task ✅'}</button>
+    </Mod>}
+  </div>;
+}
+
+// ==========================================================
+// FAMILY GOALS (compact)
+// ==========================================================
+function FamilyGoals({goals,setGoals}){
+  const[sa,sSa]=useState(false);const[det,sDet]=useState(null);const[f,sF]=useState({title:'',description:'',deadline:'',category:'Family',milestones:''});const t=uT();
+  const GC=['Family','Financial','Health','Education','Travel','Home','Fun'];const GE={Family:'👨‍👩‍👧',Financial:'💰',Health:'💪',Education:'📚',Travel:'✈️',Home:'🏠',Fun:'🎉'};
+  const ad=()=>{if(!f.title)return;const ms=f.milestones?f.milestones.split('\n').filter(Boolean).map(m=>({id:gid(),text:m,done:false})):[];const u=[...goals,{id:gid(),...f,milestones:ms,progress:0,completed:false}];setGoals(u);DS.set('goals',u);sF({title:'',description:'',deadline:'',category:'Family',milestones:''});sSa(false);t('✅ Goal created!')};
+  const tgMs=(gId,mId)=>{const u=goals.map(g=>{if(g.id!==gId)return g;const ms=g.milestones.map(m=>m.id===mId?{...m,done:!m.done}:m);const dn=ms.filter(m=>m.done).length;const pr=ms.length>0?Math.round(dn/ms.length*100):g.progress;return{...g,milestones:ms,progress:pr,completed:pr>=100}});setGoals(u);DS.set('goals',u);const g=u.find(x=>x.id===gId);if(det)sDet(g);if(g.completed)t('🎉 Goal completed!')};
+  const upPr=(gId,v)=>{const u=goals.map(g=>g.id===gId?{...g,progress:parseInt(v),completed:parseInt(v)>=100}:g);setGoals(u);DS.set('goals',u);if(det)sDet(u.find(x=>x.id===gId))};
+  const dl=id=>{const u=goals.filter(g=>g.id!==id);setGoals(u);DS.set('goals',u);sDet(null)};
+  const ac=goals.filter(g=>!g.completed),co=goals.filter(g=>g.completed);
+  return<div className="pc fin">
+    <div className="st">Active Goals ({ac.length})</div>
+    <div style={{padding:'0 16px'}}>{ac.length===0&&<div className="es"><div className="em">🎯</div><p>No goals yet!</p></div>}{ac.map(g=><div key={g.id} style={{padding:12,borderRadius:'var(--rad)',border:'1px solid var(--g100)',marginBottom:8,boxShadow:'var(--sh)',cursor:'pointer'}} onClick={()=>sDet(g)}><div style={{display:'flex',alignItems:'center',gap:10}}><div style={{fontSize:24}}>{GE[g.category]||'🎯'}</div><div style={{flex:1}}><div style={{fontWeight:800,fontSize:14}}>{g.title}</div><div style={{fontSize:11,color:'var(--g400)'}}>{g.category}{g.deadline&&` • ${g.deadline}`}</div></div><div style={{fontSize:14,fontWeight:800,color:'var(--pri)'}}>{g.progress}%</div></div><div className="pbar" style={{marginTop:6,height:6}}><div className="pfill" style={{width:g.progress+'%',background:'linear-gradient(90deg,var(--pri),var(--pnk))'}}/></div></div>)}</div>
+    {co.length>0&&<><div className="st">✅ Completed ({co.length})</div><div style={{padding:'0 16px'}}>{co.map(g=><div key={g.id} style={{padding:10,borderRadius:'var(--rad)',background:'var(--g50)',marginBottom:6,opacity:.6,display:'flex',alignItems:'center',gap:8}}><span style={{fontSize:20}}>{GE[g.category]||'🎯'}</span><span style={{fontWeight:700,textDecoration:'line-through',flex:1}}>{g.title}</span><span>🎉</span></div>)}</div></>}
+    <button className="fab" onClick={()=>sSa(true)}><IC.Plus/></button>
+    {sa&&<Mod title="New Goal" onClose={()=>sSa(false)}><div className="ig"><label className="il">Goal</label><input className="inp" value={f.title} onChange={e=>sF({...f,title:e.target.value})}/></div><div className="ig"><label className="il">Why?</label><textarea className="inp" rows={2} value={f.description} onChange={e=>sF({...f,description:e.target.value})}/></div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}><div className="ig"><label className="il">Category</label><select className="inp" value={f.category} onChange={e=>sF({...f,category:e.target.value})}>{GC.map(c=><option key={c}>{c}</option>)}</select></div><div className="ig"><label className="il">Deadline</label><input className="inp" type="date" value={f.deadline} onChange={e=>sF({...f,deadline:e.target.value})}/></div></div><div className="ig"><label className="il">Milestones (one/line)</label><textarea className="inp" rows={3} value={f.milestones} onChange={e=>sF({...f,milestones:e.target.value})}/></div><button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={ad}>Create 🎯</button></Mod>}
+    {det&&<Mod title={det.title} onClose={()=>sDet(null)}><div style={{textAlign:'center',fontSize:40,marginBottom:6}}>{GE[det.category]||'🎯'}</div>{det.description&&<p style={{textAlign:'center',color:'var(--g500)',fontWeight:600,marginBottom:10,fontSize:13}}>{det.description}</p>}<div style={{textAlign:'center',marginBottom:10}}><div style={{fontSize:24,fontWeight:800,color:'var(--pri)'}}>{det.progress}%</div><div className="pbar" style={{height:8,marginTop:4}}><div className="pfill" style={{width:det.progress+'%',background:'linear-gradient(90deg,var(--pri),var(--pnk))'}}/></div></div>{det.milestones&&det.milestones.length>0?<div style={{marginBottom:10}}><h3 style={{fontWeight:800,fontSize:13,marginBottom:6}}>Milestones</h3>{det.milestones.map(ms=><div key={ms.id} style={{display:'flex',gap:8,alignItems:'center',padding:'6px 0',borderBottom:'1px solid var(--g50)'}}><div className={`sc ${ms.done?'ck':''}`} onClick={()=>tgMs(det.id,ms.id)} style={{width:24,height:24,borderRadius:'50%'}}>{ms.done&&<IC.Chk/>}</div><span style={{fontWeight:600,fontSize:13,textDecoration:ms.done?'line-through':'none',color:ms.done?'var(--g400)':'var(--g800)'}}>{ms.text}</span></div>)}</div>:<div className="ig"><label className="il">Progress</label><input type="range" min="0" max="100" value={det.progress} onChange={e=>upPr(det.id,e.target.value)} style={{width:'100%'}}/></div>}<button className="btn btn-d" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={()=>dl(det.id)}>Delete</button></Mod>}
+  </div>;
+}
+
+// ==========================================================
+// PARENTING (compact)
+// ==========================================================
+function ParentingMod({parenting,setParenting,family}){
+  const[tab,sTab]=useState('milestones');const[sa,sSa]=useState(false);const[f,sF]=useState({title:'',content:'',category:'Tip'});const t=uT();
+  const cm=parenting.milestones||{};const notes=parenting.notes||[];
+  const tgM=(age,item)=>{const k=age+'_'+item;const u={...parenting,milestones:{...cm,[k]:!cm[k]}};setParenting(u);DS.set('parenting',u);if(!cm[k])t('🎉 Milestone!')};
+  const aN=()=>{if(!f.title)return;const n={id:gid(),...f,date:new Date().toISOString().split('T')[0]};const u={...parenting,notes:[...notes,n]};setParenting(u);DS.set('parenting',u);sF({title:'',content:'',category:'Tip'});sSa(false);t('✅ Saved!')};
+  const dN=id=>{const u={...parenting,notes:notes.filter(n=>n.id!==id)};setParenting(u);DS.set('parenting',u)};
+  const tM=BABY_MS.reduce((s,g)=>s+g.items.length,0);const dM=Object.values(cm).filter(Boolean).length;
+  const NC=['Tip','Concern','Memory','Doctor Visit','Food','Sleep','Behavior'];const cE={Tip:'💡',Concern:'⚠️',Memory:'📸','Doctor Visit':'🏥',Food:'🍼',Sleep:'😴',Behavior:'🧸'};
+  const baby=family.find(m=>m.emoji==='👶');
+  return<div className="pc fin">
+    <div className="card" style={{textAlign:'center',background:'var(--pnk-bg)'}}><div style={{fontSize:28}}>👶</div><div style={{fontWeight:800,fontSize:15}}>{baby?.name||'Baby'}'s Development</div><div style={{fontSize:12,color:'var(--pnk)',fontWeight:700,marginTop:3}}>{dM}/{tM} milestones</div><div className="pbar" style={{marginTop:6,height:6}}><div className="pfill" style={{width:(dM/tM*100)+'%',background:'var(--pnk)'}}/></div></div>
+    <div className="tab-b"><button className={`tab ${tab==='milestones'?'a':''}`} onClick={()=>sTab('milestones')}>Milestones</button><button className={`tab ${tab==='notes'?'a':''}`} onClick={()=>sTab('notes')}>Notes</button></div>
+    {tab==='milestones'&&BABY_MS.map(g=>{const dn=g.items.filter(i=>cm[g.age+'_'+i]).length;return<div key={g.age}><div className="st" style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><span>📅 {g.age}</span><span className="chip" style={{background:dn===g.items.length?'var(--grn-bg)':'var(--g100)',color:dn===g.items.length?'var(--grn)':'var(--g500)'}}>{dn}/{g.items.length}</span></div><div className="card">{g.items.map(item=>{const k=g.age+'_'+item;const d=cm[k];return<div key={item} style={{display:'flex',gap:10,padding:'7px 0',borderBottom:'1px solid var(--g50)',alignItems:'center'}}><div className={`sc ${d?'ck':''}`} onClick={()=>tgM(g.age,item)} style={{width:24,height:24,borderRadius:'50%'}}>{d&&<IC.Chk/>}</div><span style={{fontWeight:600,fontSize:13,color:d?'var(--g400)':'var(--g800)',textDecoration:d?'line-through':'none'}}>{item}</span></div>})}</div></div>})}
+    {tab==='notes'&&<><div style={{padding:'0 16px'}}>{notes.length===0&&<div className="es"><div className="em">📝</div><p>No notes yet</p></div>}{notes.sort((a,b)=>b.date.localeCompare(a.date)).map(n=><div key={n.id} className="card" style={{margin:'0 0 6px',borderLeft:`3px solid ${n.category==='Concern'?'var(--org)':'var(--tea)'}`}}><div style={{display:'flex',justifyContent:'space-between'}}><div><div style={{fontWeight:700,fontSize:13}}>{cE[n.category]||'📝'} {n.title}</div><div style={{fontSize:10,color:'var(--g400)'}}>{n.category} • {n.date}</div></div><button className="del" onClick={()=>dN(n.id)}><IC.Tr/></button></div>{n.content&&<div style={{marginTop:6,fontSize:12,lineHeight:1.5,color:'var(--g600)'}}>{n.content}</div>}</div>)}</div><button className="fab" onClick={()=>sSa(true)}><IC.Plus/></button></>}
+    {sa&&<Mod title="Add Note" onClose={()=>sSa(false)}><div className="ig"><label className="il">Title</label><input className="inp" value={f.title} onChange={e=>sF({...f,title:e.target.value})}/></div><div className="ig"><label className="il">Category</label><select className="inp" value={f.category} onChange={e=>sF({...f,category:e.target.value})}>{NC.map(c=><option key={c}>{c}</option>)}</select></div><div className="ig"><label className="il">Notes</label><textarea className="inp" rows={3} value={f.content} onChange={e=>sF({...f,content:e.target.value})}/></div><button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={aN}>Save</button></Mod>}
+  </div>;
+}
+
+// ==========================================================
+// VACATIONS (UPGRADED - with visual blocks)
+// ==========================================================
+function VacationMod({vacations,setVacations}){
+  const[sa,sSa]=useState(false);const[det,sDet]=useState(null);const[tab,sTab]=useState('ideas');const[addBlk,sAddBlk]=useState(null);
+  const[f,sF]=useState({name:'',emoji:'🏖️',destination:'',startDate:'',endDate:'',budget:'',notes:'',status:'idea'});
+  const[bf,sBf]=useState({type:'restaurant',title:'',description:'',imageUrl:'',link:'',rating:0,price:'',address:''});
+  const t=uT();const VE=['🏖️','⛷️','🏕️','🏙️','🚢','🌍','🎢','🏔️','🌴','🗼'];
+
+  const ad=()=>{if(!f.name)return;const u=[...vacations,{id:gid(),...f,budget:parseFloat(f.budget)||0,blocks:[],packingList:[]}];setVacations(u);DS.set('vacations',u);sF({name:'',emoji:'🏖️',destination:'',startDate:'',endDate:'',budget:'',notes:'',status:'idea'});sSa(false);t('✅ Added!')};
+  const dl=id=>{const u=vacations.filter(v=>v.id!==id);setVacations(u);DS.set('vacations',u);sDet(null)};
+  const upSt=(id,st)=>{const u=vacations.map(v=>v.id===id?{...v,status:st}:v);setVacations(u);DS.set('vacations',u);sDet(u.find(v=>v.id===id))};
+  const addBlock=(vacId)=>{if(!bf.title)return;const u=vacations.map(v=>{if(v.id!==vacId)return v;return{...v,blocks:[...(v.blocks||[]),{id:gid(),...bf}]}});setVacations(u);DS.set('vacations',u);sDet(u.find(v=>v.id===vacId));sBf({type:'restaurant',title:'',description:'',imageUrl:'',link:'',rating:0,price:'',address:''});sAddBlk(null);t('✅ Block added!')};
+  const delBlock=(vacId,blkId)=>{const u=vacations.map(v=>{if(v.id!==vacId)return v;return{...v,blocks:(v.blocks||[]).filter(b=>b.id!==blkId)}});setVacations(u);DS.set('vacations',u);sDet(u.find(v=>v.id===vacId))};
+  const togglePack=(vacId,plId)=>{const u=vacations.map(v=>{if(v.id!==vacId)return v;return{...v,packingList:(v.packingList||[]).map(p=>p.id===plId?{...p,packed:!p.packed}:p)}});setVacations(u);DS.set('vacations',u);sDet(u.find(v=>v.id===vacId))};
+  const addPackItem=(vacId,item)=>{if(!item)return;const u=vacations.map(v=>{if(v.id!==vacId)return v;return{...v,packingList:[...(v.packingList||[]),{id:gid(),item,packed:false}]}});setVacations(u);DS.set('vacations',u);sDet(u.find(v=>v.id===vacId))};
+
+  const ideas=vacations.filter(v=>v.status==='idea'),planned=vacations.filter(v=>v.status==='planned'),done=vacations.filter(v=>v.status==='done');
+  const bgs={'idea':'linear-gradient(135deg,var(--blu-bg),var(--tea-bg))','planned':'linear-gradient(135deg,var(--org-bg),var(--pnk-bg))','done':'linear-gradient(135deg,var(--grn-bg),var(--blu-bg))'};
+
+  const VCard=({v})=><div style={{borderRadius:'var(--rad)',overflow:'hidden',border:'1px solid var(--g100)',marginBottom:8,boxShadow:'var(--sh)',cursor:'pointer'}} onClick={()=>sDet(v)}><div style={{height:70,display:'flex',alignItems:'center',justifyContent:'center',fontSize:32,background:bgs[v.status]}}>{v.emoji}</div><div style={{padding:10}}><div style={{fontWeight:800,fontSize:14}}>{v.name}</div><div style={{fontSize:11,color:'var(--g500)'}}>{v.destination}{v.startDate&&` • ${v.startDate}`}</div>{v.budget>0&&<div style={{fontSize:12,fontWeight:800,color:'var(--pri)',marginTop:2}}>{fE(v.budget)}</div>}{(v.blocks||[]).length>0&&<div style={{fontSize:10,color:'var(--g400)',marginTop:2}}>📌 {v.blocks.length} blocks</div>}</div></div>;
+
+  const BlockTypeEmoji=ty=>VAC_BLOCK_TYPES.find(x=>x.id===ty)?.emoji||'📌';
+
+  return<div className="pc fin">
+    <div className="tab-b"><button className={`tab ${tab==='ideas'?'a':''}`} onClick={()=>sTab('ideas')}>💡 Ideas ({ideas.length})</button><button className={`tab ${tab==='planned'?'a':''}`} onClick={()=>sTab('planned')}>📋 Planned ({planned.length})</button><button className={`tab ${tab==='done'?'a':''}`} onClick={()=>sTab('done')}>✅ Done ({done.length})</button></div>
+    <div style={{padding:'0 16px'}}>
+      {tab==='ideas'&&(ideas.length===0?<div className="es"><div className="em">✈️</div><p>No ideas yet!</p></div>:ideas.map(v=><VCard key={v.id} v={v}/>))}
+      {tab==='planned'&&(planned.length===0?<div className="es"><div className="em">📋</div><p>Nothing planned</p></div>:planned.map(v=><VCard key={v.id} v={v}/>))}
+      {tab==='done'&&(done.length===0?<div className="es"><div className="em">🌟</div><p>No past trips</p></div>:done.map(v=><VCard key={v.id} v={v}/>))}
+    </div>
+    <button className="fab" onClick={()=>sSa(true)}><IC.Plus/></button>
+
+    {sa&&<Mod title="New Vacation" onClose={()=>sSa(false)}>
+      <div className="ig"><label className="il">Name</label><input className="inp" value={f.name} onChange={e=>sF({...f,name:e.target.value})}/></div>
+      <div className="ig"><label className="il">Emoji</label><div style={{display:'flex',gap:5,flexWrap:'wrap'}}>{VE.map(em=><button key={em} onClick={()=>sF({...f,emoji:em})} style={{fontSize:20,padding:3,borderRadius:7,border:f.emoji===em?'2px solid var(--pri)':'2px solid transparent',cursor:'pointer',background:f.emoji===em?'var(--pri-bg)':'var(--g50)'}}>{em}</button>)}</div></div>
+      <div className="ig"><label className="il">Destination</label><input className="inp" value={f.destination} onChange={e=>sF({...f,destination:e.target.value})}/></div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}><div className="ig"><label className="il">Start</label><input className="inp" type="date" value={f.startDate} onChange={e=>sF({...f,startDate:e.target.value})}/></div><div className="ig"><label className="il">End</label><input className="inp" type="date" value={f.endDate} onChange={e=>sF({...f,endDate:e.target.value})}/></div></div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}><div className="ig"><label className="il">Budget €</label><input className="inp" type="number" value={f.budget} onChange={e=>sF({...f,budget:e.target.value})}/></div><div className="ig"><label className="il">Status</label><select className="inp" value={f.status} onChange={e=>sF({...f,status:e.target.value})}><option value="idea">💡 Idea</option><option value="planned">📋 Planned</option><option value="done">✅ Done</option></select></div></div>
+      <div className="ig"><label className="il">Notes</label><textarea className="inp" rows={2} value={f.notes} onChange={e=>sF({...f,notes:e.target.value})}/></div>
+      <button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={ad}>Save ✈️</button>
+    </Mod>}
+
+    {/* VACATION DETAIL with blocks */}
+    {det&&<Mod title={det.emoji+' '+det.name} onClose={()=>sDet(null)}>
+      <div style={{textAlign:'center',marginBottom:10}}>
+        {det.destination&&<div style={{fontWeight:700,color:'var(--g500)',fontSize:13}}>📍 {det.destination}</div>}
+        {det.startDate&&<div style={{fontSize:12,color:'var(--g400)'}}>📅 {det.startDate}{det.endDate&&` → ${det.endDate}`}</div>}
+        {det.budget>0&&<div style={{fontSize:18,fontWeight:800,color:'var(--pri)',marginTop:3}}>{fE(det.budget)}</div>}
+      </div>
+      <div style={{display:'flex',gap:4,justifyContent:'center',marginBottom:10}}>{[['idea','💡'],['planned','📋'],['done','✅']].map(([k,l])=><button key={k} className={`btn btn-s ${det.status===k?'btn-p':'btn-o'}`} onClick={()=>upSt(det.id,k)}>{l}</button>)}</div>
+      {det.notes&&<div style={{background:'var(--blu-bg)',borderRadius:8,padding:10,fontSize:13,fontWeight:600,marginBottom:10}}>{det.notes}</div>}
+
+      {/* BLOCKS - Visual database */}
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}><h3 style={{fontWeight:800,fontSize:14}}>📌 Blocks ({(det.blocks||[]).length})</h3><button className="btn btn-s btn-p" onClick={()=>sAddBlk(det.id)}>+ Add Block</button></div>
+      {VAC_BLOCK_TYPES.map(bt=>{const blocks=(det.blocks||[]).filter(b=>b.type===bt.id);if(blocks.length===0)return null;return<div key={bt.id}><div style={{fontSize:11,fontWeight:700,color:'var(--g400)',textTransform:'uppercase',marginBottom:4,marginTop:6}}>{bt.emoji} {bt.label}s</div>{blocks.map(blk=><div key={blk.id} className="blk">
+        {blk.imageUrl?<img className="blk-img" src={blk.imageUrl} alt={blk.title} onError={e=>{e.target.style.display='none'}}/>:<div className="blk-img-ph">{BlockTypeEmoji(blk.type)}</div>}
+        <div className="blk-body">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}><div style={{flex:1}}><div style={{fontWeight:800,fontSize:14}}>{blk.title}</div>{blk.address&&<div style={{fontSize:11,color:'var(--g400)',marginTop:1}}>📍 {blk.address}</div>}{blk.price&&<div style={{fontSize:13,fontWeight:800,color:'var(--pri)',marginTop:2}}>{fE(parseFloat(blk.price)||0)}</div>}</div><button className="del" onClick={()=>delBlock(det.id,blk.id)}><IC.Tr/></button></div>
+          {blk.rating>0&&<div style={{marginTop:4}}><Stars val={blk.rating}/></div>}
+          {blk.description&&<div style={{fontSize:12,color:'var(--g600)',marginTop:4,lineHeight:1.5}}>{blk.description}</div>}
+          {blk.link&&<a href={blk.link} target="_blank" style={{fontSize:11,color:'var(--blu)',fontWeight:600,marginTop:4,display:'block'}}>🔗 View details</a>}
+        </div>
+      </div>)}</div>})}
+
+      {/* Packing list */}
+      <PackingList det={det} togglePack={togglePack} addPackItem={addPackItem}/>
+      <button className="btn btn-d" style={{width:'100%',justifyContent:'center',marginTop:10}} onClick={()=>dl(det.id)}>Delete Vacation</button>
+    </Mod>}
+
+    {/* Add block modal */}
+    {addBlk&&<Mod title="Add Block" onClose={()=>sAddBlk(null)}>
+      <div className="ig"><label className="il">Type</label><div style={{display:'flex',flexWrap:'wrap',gap:4}}>{VAC_BLOCK_TYPES.map(bt=><button key={bt.id} className={`btn btn-s ${bf.type===bt.id?'btn-p':'btn-o'}`} onClick={()=>sBf({...bf,type:bt.id})}>{bt.emoji} {bt.label}</button>)}</div></div>
+      <div className="ig"><label className="il">Title</label><input className="inp" placeholder="e.g. Le Petit Bistro" value={bf.title} onChange={e=>sBf({...bf,title:e.target.value})}/></div>
+      <div className="ig"><label className="il">Image URL</label><input className="inp" placeholder="https://... (paste image link)" value={bf.imageUrl} onChange={e=>sBf({...bf,imageUrl:e.target.value})}/></div>
+      {bf.imageUrl&&<div style={{marginBottom:8}}><img src={bf.imageUrl} style={{width:'100%',height:120,objectFit:'cover',borderRadius:8}} onError={e=>{e.target.style.display='none'}}/></div>}
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}>
+        <div className="ig"><label className="il">Price €</label><input className="inp" type="number" value={bf.price} onChange={e=>sBf({...bf,price:e.target.value})}/></div>
+        <div className="ig"><label className="il">Rating</label><Stars val={bf.rating} onChange={v=>sBf({...bf,rating:v})}/></div>
+      </div>
+      <div className="ig"><label className="il">Address</label><input className="inp" value={bf.address} onChange={e=>sBf({...bf,address:e.target.value})}/></div>
+      <div className="ig"><label className="il">Link</label><input className="inp" placeholder="https://..." value={bf.link} onChange={e=>sBf({...bf,link:e.target.value})}/></div>
+      <div className="ig"><label className="il">Notes</label><textarea className="inp" rows={2} value={bf.description} onChange={e=>sBf({...bf,description:e.target.value})}/></div>
+      <button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={()=>addBlock(addBlk)}>Add Block 📌</button>
+    </Mod>}
+  </div>;
+}
+
+function PackingList({det,togglePack,addPackItem}){
+  const[nv,sNv]=useState('');
+  const pl=det.packingList||[];
+  return<div style={{marginTop:10}}>
+    <h3 style={{fontWeight:800,fontSize:14,marginBottom:6}}>🧳 Packing ({pl.filter(p=>p.packed).length}/{pl.length})</h3>
+    {pl.length>0&&<div style={{background:'var(--org-bg)',borderRadius:8,padding:10,marginBottom:6}}>{pl.map(p=><div key={p.id} style={{display:'flex',gap:6,alignItems:'center',padding:'3px 0',cursor:'pointer'}} onClick={()=>togglePack(det.id,p.id)}><span>{p.packed?'✅':'⬜'}</span><span style={{fontWeight:600,fontSize:13,textDecoration:p.packed?'line-through':'none'}}>{p.item}</span></div>)}</div>}
+    <div style={{display:'flex',gap:5}}><input className="inp" placeholder="Add item..." value={nv} onChange={e=>sNv(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){addPackItem(det.id,nv);sNv('')}}} style={{flex:1}}/><button className="btn btn-s btn-p" onClick={()=>{addPackItem(det.id,nv);sNv('')}}>+</button></div>
+  </div>;
+}
+
+// ==========================================================
+// RENOVATION (UPGRADED - with moodboards & comparison)
+// ==========================================================
+function RenovationMod({renovations,setRenovations}){
+  const[sa,sSa]=useState(false);const[det,sDet]=useState(null);const[addItem,sAddItem]=useState(null);const[view,sView]=useState('cards');
+  const[f,sF]=useState({title:'',room:'Living Room',description:'',budget:'',status:'Idea',priority:'medium'});
+  const[itf,sItf]=useState({title:'',imageUrl:'',link:'',price:'',rating:0,pros:'',cons:'',notes:''});
+  const t=uT();
+  const RSTAT=['Idea','Planning','In Progress','Done'];const stC={'Idea':'var(--blu)','Planning':'var(--org)','In Progress':'var(--pri)','Done':'var(--grn)'};
+  const pE={high:'🔴',medium:'🟡',low:'🟢'};
+  const[fil,sFil]=useState('All');
+
+  const ad=()=>{if(!f.title)return;const u=[...renovations,{id:gid(),...f,budget:parseFloat(f.budget)||0,items:[]}];setRenovations(u);DS.set('renovations',u);sF({title:'',room:'Living Room',description:'',budget:'',status:'Idea',priority:'medium'});sSa(false);t('✅ Saved!')};
+  const dl=id=>{const u=renovations.filter(r=>r.id!==id);setRenovations(u);DS.set('renovations',u);sDet(null)};
+  const upSt=(id,st)=>{const u=renovations.map(r=>r.id===id?{...r,status:st}:r);setRenovations(u);DS.set('renovations',u);const r=u.find(x=>x.id===id);if(det)sDet(r)};
+  const addIt=(renId)=>{if(!itf.title)return;const u=renovations.map(r=>{if(r.id!==renId)return r;return{...r,items:[...(r.items||[]),{id:gid(),...itf,price:parseFloat(itf.price)||0,rank:(r.items||[]).length+1}]}});setRenovations(u);DS.set('renovations',u);sDet(u.find(r=>r.id===renId));sItf({title:'',imageUrl:'',link:'',price:'',rating:0,pros:'',cons:'',notes:''});sAddItem(null);t('✅ Item added!')};
+  const delIt=(renId,itId)=>{const u=renovations.map(r=>{if(r.id!==renId)return r;return{...r,items:(r.items||[]).filter(i=>i.id!==itId)}});setRenovations(u);DS.set('renovations',u);sDet(u.find(r=>r.id===renId))};
+  const moveRank=(renId,itId,dir)=>{const u=renovations.map(r=>{if(r.id!==renId)return r;const items=[...(r.items||[])].sort((a,b)=>(a.rank||0)-(b.rank||0));const idx=items.findIndex(i=>i.id===itId);if(idx<0)return r;const ni=idx+dir;if(ni<0||ni>=items.length)return r;[items[idx],items[ni]]=[items[ni],items[idx]];items.forEach((it,i)=>it.rank=i+1);return{...r,items}});setRenovations(u);DS.set('renovations',u);sDet(u.find(r=>r.id===renId))};
+
+  const filtered=fil==='All'?renovations:renovations.filter(r=>r.room===fil);
+  const totalBudget=renovations.reduce((s,r)=>s+r.budget,0);
+
+  return<div className="pc fin">
+    <div className="card" style={{textAlign:'center',background:'var(--org-bg)'}}><div style={{fontSize:24}}>🏠</div><div style={{fontWeight:800,fontSize:15}}>Renovation Ideas</div><div style={{fontSize:12,color:'var(--org)',fontWeight:700}}>{renovations.length} projects • {fE(totalBudget)}</div></div>
+    <div className="tab-b">{['All',...new Set(renovations.map(r=>r.room))].map(r=><button key={r} className={`tab ${fil===r?'a':''}`} onClick={()=>sFil(r)}>{r==='All'?'All':R_EM[r]||'🏠'} {r}</button>)}</div>
+    <div style={{padding:'0 16px'}}>{filtered.length===0?<div className="es"><div className="em">🔨</div><p>No ideas yet</p></div>:filtered.map(r=><div key={r.id} style={{padding:12,borderRadius:'var(--rad)',border:'1px solid var(--g100)',marginBottom:8,boxShadow:'var(--sh)',cursor:'pointer'}} onClick={()=>sDet(r)}>
+      <div style={{display:'flex',alignItems:'flex-start',gap:10}}><div style={{fontSize:24}}>{R_EM[r.room]||'🏠'}</div><div style={{flex:1}}><div style={{fontWeight:800,fontSize:14}}>{r.title}</div><div style={{fontSize:11,color:'var(--g400)'}}>{r.room} • {pE[r.priority]} • <span style={{color:stC[r.status]}}>{r.status}</span></div>{r.budget>0&&<div style={{fontWeight:800,color:'var(--pri)',fontSize:13,marginTop:2}}>{fE(r.budget)}</div>}{(r.items||[]).length>0&&<div style={{fontSize:10,color:'var(--g400)',marginTop:2}}>🎨 {r.items.length} items in moodboard</div>}</div></div>
+    </div>)}</div>
+    <button className="fab" onClick={()=>sSa(true)}><IC.Plus/></button>
+
+    {sa&&<Mod title="New Project" onClose={()=>sSa(false)}>
+      <div className="ig"><label className="il">Title</label><input className="inp" value={f.title} onChange={e=>sF({...f,title:e.target.value})}/></div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}><div className="ig"><label className="il">Room</label><select className="inp" value={f.room} onChange={e=>sF({...f,room:e.target.value})}>{ROOMS.map(r=><option key={r}>{r}</option>)}</select></div><div className="ig"><label className="il">Priority</label><select className="inp" value={f.priority} onChange={e=>sF({...f,priority:e.target.value})}><option value="high">🔴 High</option><option value="medium">🟡 Med</option><option value="low">🟢 Low</option></select></div></div>
+      <div className="ig"><label className="il">Description</label><textarea className="inp" rows={2} value={f.description} onChange={e=>sF({...f,description:e.target.value})}/></div>
+      <div className="ig"><label className="il">Budget €</label><input className="inp" type="number" value={f.budget} onChange={e=>sF({...f,budget:e.target.value})}/></div>
+      <button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={ad}>Save 🏠</button>
+    </Mod>}
+
+    {/* DETAIL with moodboard */}
+    {det&&<Mod title={R_EM[det.room]+' '+det.title} onClose={()=>sDet(null)}>
+      {det.description&&<div style={{background:'var(--org-bg)',borderRadius:8,padding:10,fontSize:13,fontWeight:600,marginBottom:8}}>{det.description}</div>}
+      {det.budget>0&&<div style={{textAlign:'center',fontSize:18,fontWeight:800,color:'var(--pri)',marginBottom:6}}>{fE(det.budget)}</div>}
+      <div style={{display:'flex',gap:3,marginBottom:10,flexWrap:'wrap'}}>{RSTAT.map(s=><button key={s} className={`btn btn-s ${det.status===s?'btn-p':'btn-o'}`} style={det.status===s?{background:stC[s]}:{}} onClick={()=>upSt(det.id,s)}>{s}</button>)}</div>
+
+      {/* Moodboard items */}
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}><h3 style={{fontWeight:800,fontSize:14}}>🎨 Moodboard ({(det.items||[]).length})</h3><div style={{display:'flex',gap:4}}><button className={`btn btn-s ${view==='cards'?'btn-p':'btn-o'}`} onClick={()=>sView('cards')}>Cards</button><button className={`btn btn-s ${view==='compare'?'btn-p':'btn-o'}`} onClick={()=>sView('compare')}>Compare</button><button className="btn btn-s btn-g" onClick={()=>sAddItem(det.id)}>+</button></div></div>
+
+      {view==='cards'&&(det.items||[]).sort((a,b)=>(a.rank||0)-(b.rank||0)).map((it,idx)=><div key={it.id} className="blk">
+        {it.imageUrl?<img className="blk-img" src={it.imageUrl} alt={it.title} onError={e=>{e.target.style.display='none'}}/>:<div className="blk-img-ph">🎨</div>}
+        <div className="blk-body">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+            <div style={{display:'flex',gap:8,alignItems:'center'}}><div className="rank-num">{idx+1}</div><div><div style={{fontWeight:800,fontSize:14}}>{it.title}</div>{it.price>0&&<div style={{fontSize:12,fontWeight:800,color:'var(--pri)'}}>{fE(it.price)}</div>}</div></div>
+            <div style={{display:'flex',gap:2}}><button className="del" onClick={()=>moveRank(det.id,it.id,-1)}>↑</button><button className="del" onClick={()=>moveRank(det.id,it.id,1)}>↓</button><button className="del" onClick={()=>delIt(det.id,it.id)}><IC.Tr/></button></div>
+          </div>
+          {it.rating>0&&<div style={{marginTop:4}}><Stars val={it.rating}/></div>}
+          {it.pros&&<div style={{fontSize:11,color:'var(--grn)',marginTop:4,fontWeight:600}}>👍 {it.pros}</div>}
+          {it.cons&&<div style={{fontSize:11,color:'var(--red)',marginTop:2,fontWeight:600}}>👎 {it.cons}</div>}
+          {it.notes&&<div style={{fontSize:11,color:'var(--g500)',marginTop:3}}>{it.notes}</div>}
+          {it.link&&<a href={it.link} target="_blank" style={{fontSize:10,color:'var(--blu)',fontWeight:600,marginTop:3,display:'block'}}>🔗 View</a>}
+        </div>
+      </div>)}
+
+      {view==='compare'&&(det.items||[]).length>0&&<div style={{overflowX:'auto'}}><table className="cmp-table"><thead><tr><th>#</th><th>Item</th><th>Price</th><th>Rating</th><th>Pros</th><th>Cons</th></tr></thead><tbody>{(det.items||[]).sort((a,b)=>(a.rank||0)-(b.rank||0)).map((it,i)=><tr key={it.id}><td><div className="rank-num" style={{width:22,height:22,fontSize:11}}>{i+1}</div></td><td style={{fontWeight:700}}>{it.title}</td><td style={{fontWeight:800,color:'var(--pri)'}}>{it.price>0?fE(it.price):'-'}</td><td>{it.rating>0?'★'.repeat(it.rating):'-'}</td><td style={{color:'var(--grn)',fontSize:11}}>{it.pros||'-'}</td><td style={{color:'var(--red)',fontSize:11}}>{it.cons||'-'}</td></tr>)}</tbody></table></div>}
+
+      <button className="btn btn-d" style={{width:'100%',justifyContent:'center',marginTop:10}} onClick={()=>dl(det.id)}>Delete Project</button>
+    </Mod>}
+
+    {addItem&&<Mod title="Add Moodboard Item" onClose={()=>sAddItem(null)}>
+      <div className="ig"><label className="il">Title</label><input className="inp" placeholder="e.g. IKEA Kivik sofa" value={itf.title} onChange={e=>sItf({...itf,title:e.target.value})}/></div>
+      <div className="ig"><label className="il">Image URL</label><input className="inp" placeholder="https://..." value={itf.imageUrl} onChange={e=>sItf({...itf,imageUrl:e.target.value})}/></div>
+      {itf.imageUrl&&<img src={itf.imageUrl} style={{width:'100%',height:100,objectFit:'cover',borderRadius:8,marginBottom:8}} onError={e=>{e.target.style.display='none'}}/>}
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}>
+        <div className="ig"><label className="il">Price €</label><input className="inp" type="number" value={itf.price} onChange={e=>sItf({...itf,price:e.target.value})}/></div>
+        <div className="ig"><label className="il">Rating</label><Stars val={itf.rating} onChange={v=>sItf({...itf,rating:v})}/></div>
+      </div>
+      <div className="ig"><label className="il">Link</label><input className="inp" value={itf.link} onChange={e=>sItf({...itf,link:e.target.value})}/></div>
+      <div className="ig"><label className="il">Pros 👍</label><input className="inp" placeholder="e.g. Nice color, good reviews" value={itf.pros} onChange={e=>sItf({...itf,pros:e.target.value})}/></div>
+      <div className="ig"><label className="il">Cons 👎</label><input className="inp" placeholder="e.g. Expensive, long delivery" value={itf.cons} onChange={e=>sItf({...itf,cons:e.target.value})}/></div>
+      <div className="ig"><label className="il">Notes</label><textarea className="inp" rows={2} value={itf.notes} onChange={e=>sItf({...itf,notes:e.target.value})}/></div>
+      <button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:6}} onClick={()=>addIt(addItem)}>Add to Moodboard 🎨</button>
+    </Mod>}
+  </div>;
+}
+
+// ==========================================================
+// SETTINGS (compact)
+// ==========================================================
+function SettingsPage({family,setFamily}){
+  const[eId,sEId]=useState(null);const[f,sF]=useState({name:'',emoji:'',color:'#7957ff'});const t=uT();
+  const EM=['👨','👩','👶','👦','👧','🧑','👴','👵','🐶','🐱'];const CO=['#7957ff','#ec4899','#22c55e','#3b82f6','#f59e0b','#ef4444','#14b8a6','#8b5cf6'];
+  const se=m=>{sF({name:m.name,emoji:m.emoji,color:m.color});sEId(m.id)};
+  const sv=()=>{if(!f.name)return;const u=family.map(m=>m.id===eId?{...m,...f}:m);setFamily(u);DS.set('family',u);sEId(null);t('✅ Updated!')};
+  const am=()=>{const n={id:gid(),name:'New',emoji:'🧑',color:'#7957ff'};const u=[...family,n];setFamily(u);DS.set('family',u);se(n)};
+  const exp=()=>{const d={};['family','expenses','categories','shopping','recipes','events','wishlist','goals','parenting','vacations','renovations','meals','todos'].forEach(k=>{d[k]=DS.get(k,k==='parenting'?{}:[])});d.exportDate=new Date().toISOString();const b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`driessen-thuis-${new Date().toISOString().split('T')[0]}.json`;a.click();t('💾 Exported!')};
+  const imp=()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);['family','expenses','categories','shopping','recipes','events','wishlist','goals','parenting','vacations','renovations','meals','todos'].forEach(k=>{if(d[k])DS.set(k,d[k])});t('✅ Imported!');setTimeout(()=>window.location.reload(),1500)}catch{t('❌ Invalid')}};r.readAsText(fl)};i.click()};
+  return<div className="pc fin">
+    <div className="st">Family</div><div className="card">{family.map(m=><div key={m.id} style={{display:'flex',alignItems:'center',gap:10,padding:'7px 0',borderBottom:'1px solid var(--g50)'}}><div style={{width:40,height:40,borderRadius:'50%',background:m.color+'20',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}}>{m.emoji}</div><div style={{flex:1,fontWeight:700}}>{m.name}</div><button className="btn btn-s btn-o" onClick={()=>se(m)}>Edit</button></div>)}<button className="btn btn-s btn-p" style={{marginTop:8,width:'100%',justifyContent:'center'}} onClick={am}>+ Add</button></div>
+    <div className="st">Data</div><div className="card"><button className="btn btn-o" style={{width:'100%',justifyContent:'center',marginBottom:6}} onClick={exp}>💾 Export</button><button className="btn btn-o" style={{width:'100%',justifyContent:'center'}} onClick={imp}>📂 Import</button></div>
+    <div className="card" style={{textAlign:'center'}}><div style={{fontSize:32}}>🏠</div><div style={{fontWeight:800,fontSize:16}}>Driessen Thuis</div><div style={{color:'var(--g400)',fontWeight:600,fontSize:11}}>v3.0 • Complete Family Hub</div></div>
+    {eId&&<Mod title="Edit Profile" onClose={()=>sEId(null)}><div className="ig"><label className="il">Name</label><input className="inp" value={f.name} onChange={e=>sF({...f,name:e.target.value})}/></div><div className="ig"><label className="il">Avatar</label><div style={{display:'flex',flexWrap:'wrap',gap:5}}>{EM.map(em=><button key={em} onClick={()=>sF({...f,emoji:em})} style={{fontSize:22,padding:5,borderRadius:9,border:f.emoji===em?'2px solid var(--pri)':'2px solid transparent',background:f.emoji===em?'var(--pri-bg)':'var(--g50)',cursor:'pointer'}}>{em}</button>)}</div></div><div className="ig"><label className="il">Color</label><div style={{display:'flex',gap:5}}>{CO.map(c=><button key={c} onClick={()=>sF({...f,color:c})} style={{width:30,height:30,borderRadius:'50%',background:c,border:f.color===c?'3px solid var(--g800)':'3px solid transparent',cursor:'pointer'}}/>)}</div></div><div style={{textAlign:'center',margin:'10px 0'}}><div style={{width:50,height:50,borderRadius:'50%',background:f.color+'20',display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:26}}>{f.emoji}</div><div style={{fontWeight:800,color:f.color,marginTop:3}}>{f.name}</div></div><button className="btn btn-p" style={{width:'100%',justifyContent:'center'}} onClick={sv}>Save</button></Mod>}
+  </div>;
+}
+
+// ==========================================================
+// MAIN APP
+// ==========================================================
+function App(){
+  const[pg,sPg]=useState('home');
+  const[family,setFamily]=useState(()=>DS.get('family',DEF_FAM));
+  const[expenses,setExpenses]=useState(()=>DS.get('expenses',[]));
+  const[categories,setCategories]=useState(()=>DS.get('categories',DEF_CATS));
+  const[shopping,setShopping]=useState(()=>DS.get('shopping',[]));
+  const[recipes,setRecipes]=useState(()=>DS.get('recipes',[]));
+  const[events,setEvents]=useState(()=>DS.get('events',[]));
+  const[wishItems,setWishItems]=useState(()=>DS.get('wishlist',[]));
+  const[goals,setGoals]=useState(()=>DS.get('goals',[]));
+  const[parenting,setParenting]=useState(()=>DS.get('parenting',{milestones:{},notes:[]}));
+  const[vacations,setVacations]=useState(()=>DS.get('vacations',[]));
+  const[renovations,setRenovations]=useState(()=>DS.get('renovations',[]));
+  const[meals,setMeals]=useState(()=>DS.get('meals',[]));
+  const[todos,setTodos]=useState(()=>DS.get('todos',DEF_TODOS));
+
+  const titles={home:'🏠 Driessen Thuis',todos:'✅ To-Do',budget:'💰 Budget',shopping:'🛒 Shopping',recipes:'📖 Recipes',calendar:'📅 Calendar',meals:'🍽️ Meals',wishlist:'🌟 Wishlist',goals:'🎯 Goals',parenting:'👶 Parenting',vacations:'✈️ Vacations',renovation:'🏠 Renovation',settings:'⚙️ Settings'};
+  const navItems=[{id:'home',icon:IC.Home,l:'Home'},{id:'todos',icon:IC.Todo,l:'To-Do'},{id:'budget',icon:IC.Budget,l:'Budget'},{id:'calendar',icon:IC.Cal,l:'Calendar'},{id:'shopping',icon:IC.Cart,l:'Shop'},{id:'wishlist',icon:IC.Star,l:'Wishes'}];
+
+  return<TP><div className="app">
+    <div className="hdr"><div className="hdr-top"><div style={{display:'flex',alignItems:'center',gap:6}}>{pg!=='home'&&<button onClick={()=>sPg('home')} style={{background:'none',border:'none',color:'#fff',cursor:'pointer',padding:1}}><IC.Bk/></button>}<div><h1>{titles[pg]||'🏠 Driessen Thuis'}</h1><div className="sub">Your family, organized</div></div></div><div style={{display:'flex',alignItems:'center',gap:5}}><div style={{display:'flex'}}>{family.slice(0,3).map(m=><div key={m.id} className="av" style={{background:m.color+'40'}}>{m.emoji}</div>)}</div><button onClick={()=>sPg('settings')} style={{background:'none',border:'none',color:'#fff',cursor:'pointer',padding:1,opacity:.8}}><IC.Set/></button></div></div></div>
+
+    {pg==='home'&&<Dashboard setPage={sPg} expenses={expenses} shopping={shopping} recipes={recipes} events={events} wishItems={wishItems} goals={goals} vacations={vacations} meals={meals} family={family} todos={todos}/>}
+    {pg==='todos'&&<TodoMod todos={todos} setTodos={setTodos} family={family}/>}
+    {pg==='budget'&&<BudgetTracker expenses={expenses} setExpenses={setExpenses} categories={categories} setCategories={setCategories}/>}
+    {pg==='shopping'&&<ShoppingList items={shopping} setItems={setShopping}/>}
+    {pg==='recipes'&&<RecipeDB recipes={recipes} setRecipes={setRecipes}/>}
+    {pg==='calendar'&&<CalendarMod events={events} setEvents={setEvents} family={family}/>}
+    {pg==='meals'&&<MealPlanner meals={meals} setMeals={setMeals} recipes={recipes} setItems={setShopping} items={shopping}/>}
+    {pg==='wishlist'&&<WishlistMod items={wishItems} setItems={setWishItems} family={family}/>}
+    {pg==='goals'&&<FamilyGoals goals={goals} setGoals={setGoals}/>}
+    {pg==='parenting'&&<ParentingMod parenting={parenting} setParenting={setParenting} family={family}/>}
+    {pg==='vacations'&&<VacationMod vacations={vacations} setVacations={setVacations}/>}
+    {pg==='renovation'&&<RenovationMod renovations={renovations} setRenovations={setRenovations}/>}
+    {pg==='settings'&&<SettingsPage family={family} setFamily={setFamily}/>}
+
+    <nav className="bnav">{navItems.map(i=><button key={i.id} className={`ni ${pg===i.id?'a':''}`} onClick={()=>sPg(i.id)}><i.icon/>{i.l}</button>)}</nav>
+  </div></TP>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
