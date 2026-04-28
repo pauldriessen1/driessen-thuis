@@ -1,0 +1,20 @@
+{
+  "name": "Driessen Thuis",
+  "short_name": "Thuis",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#7957ff",
+  "theme_color": "#7957ff",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

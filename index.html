@@ -6,6 +6,11 @@
 <title>Driessen Thuis</title>
 <meta name="theme-color" content="#7957ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Driessen Thuis">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
@@ -911,12 +916,4 @@ function App(){
     {pg==='parenting'&&<ParentingMod parenting={parenting} setParenting={setParenting} family={family}/>}
     {pg==='vacations'&&<VacationMod vacations={vacations} setVacations={setVacations}/>}
     {pg==='renovation'&&<RenovationMod renovations={renovations} setRenovations={setRenovations}/>}
-    {pg==='settings'&&<SettingsPage family={family} setFamily={setFamily}/>}
-
-    <nav className="bnav">{navItems.map(i=><button key={i.id} className={`ni ${pg===i.id?'a':''}`} onClick={()=>sPg(i.id)}><i.icon/>{i.l}</button>)}</nav>
-  </div></TP>;
-}
-ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
-</script>
-</body>
-</html>
+    {pg==='
