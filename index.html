@@ -916,4 +916,12 @@ function App(){
     {pg==='parenting'&&<ParentingMod parenting={parenting} setParenting={setParenting} family={family}/>}
     {pg==='vacations'&&<VacationMod vacations={vacations} setVacations={setVacations}/>}
     {pg==='renovation'&&<RenovationMod renovations={renovations} setRenovations={setRenovations}/>}
-    {pg==='
+    {pg==='settings'&&<SettingsPage family={family} setFamily={setFamily}/>}
+
+    <nav className="bnav">{navItems.map(i=><button key={i.id} className={`ni ${pg===i.id?'a':''}`} onClick={()=>sPg(i.id)}><i.icon/>{i.l}</button>)}</nav>
+  </div></TP>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
